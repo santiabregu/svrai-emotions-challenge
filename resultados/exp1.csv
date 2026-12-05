@@ -1,0 +1,451 @@
+configuracion,semilla,puntos,vivo,t_final,muerte_tardia,reserva_min,bateria_al_recargar,recargas,pasos_fuego,miedo_medio
+Aleatorio,1,0,false,22,false,-6,NaN,0,10,0.0
+Aleatorio,2,13,false,142,false,-16,80.66666666666667,3,2,0.0
+Aleatorio,3,3,false,94,false,-12,97.5,4,2,0.0
+Aleatorio,4,13,false,52,false,-14,89.33333333333333,3,10,0.0
+Aleatorio,5,0,false,21,false,-8,NaN,0,10,0.0
+Aleatorio,6,0,false,38,false,-8,98.0,3,9,0.0
+Aleatorio,7,40,false,44,false,-6,NaN,0,7,0.0
+Aleatorio,8,6,false,124,false,-18,88.8,5,4,0.0
+Aleatorio,9,3,false,47,false,-6,96.0,3,9,0.0
+Aleatorio,10,0,false,81,false,-2,54.0,1,9,0.0
+Aleatorio,11,12,false,96,false,-10,96.0,5,3,0.0
+Aleatorio,12,3,false,50,false,-10,93.0,2,8,0.0
+Aleatorio,13,0,false,128,false,-10,86.0,2,0,0.0
+Aleatorio,14,3,false,44,false,-4,NaN,0,7,0.0
+Aleatorio,15,0,false,23,false,-10,NaN,0,10,0.0
+Aleatorio,16,6,false,68,false,-10,NaN,0,4,0.0
+Aleatorio,17,40,false,73,false,-8,84.0,1,6,0.0
+Aleatorio,18,39,false,61,false,-6,94.0,1,6,0.0
+Aleatorio,19,10,false,56,false,-8,NaN,0,6,0.0
+Aleatorio,20,0,false,29,false,-4,NaN,0,9,0.0
+Aleatorio,21,0,false,60,false,-4,NaN,0,5,0.0
+Aleatorio,22,0,false,22,false,-4,98.0,1,10,0.0
+Aleatorio,23,13,false,48,false,-2,NaN,0,7,0.0
+Aleatorio,24,10,false,140,false,-6,29.0,2,13,0.0
+Aleatorio,25,3,false,81,false,4,95.0,4,5,0.0
+Aleatorio,26,30,false,100,false,-8,NaN,0,0,0.0
+Aleatorio,27,0,false,60,false,-8,98.0,2,6,0.0
+Aleatorio,28,0,false,68,false,-8,76.0,1,7,0.0
+Aleatorio,29,0,false,65,false,-6,90.0,1,6,0.0
+Aleatorio,30,0,false,92,false,-10,NaN,0,1,0.0
+Aleatorio,31,0,false,25,false,-12,NaN,0,10,0.0
+Aleatorio,32,3,false,60,false,-12,96.0,2,6,0.0
+Aleatorio,33,33,false,79,false,-8,97.0,2,4,0.0
+Aleatorio,34,0,false,52,false,-6,NaN,0,6,0.0
+Aleatorio,35,0,false,112,false,-4,66.66666666666667,3,11,0.0
+Aleatorio,36,10,false,33,false,-12,NaN,0,9,0.0
+Aleatorio,37,0,false,65,false,-12,NaN,0,5,0.0
+Aleatorio,38,10,false,54,false,-8,98.0,1,6,0.0
+Aleatorio,39,0,false,55,false,-8,95.33333333333333,3,8,0.0
+Aleatorio,40,3,false,108,false,-4,84.0,1,1,0.0
+Aleatorio,41,0,false,60,false,6,NaN,0,5,0.0
+Aleatorio,42,39,false,77,false,-22,NaN,0,3,0.0
+Aleatorio,43,0,false,52,false,-4,NaN,0,6,0.0
+Aleatorio,44,10,false,52,false,-8,96.0,1,7,0.0
+Aleatorio,45,0,false,35,false,-10,97.33333333333333,3,10,0.0
+Aleatorio,46,10,false,59,false,-4,NaN,0,6,0.0
+Aleatorio,47,30,false,54,false,-8,98.0,1,6,0.0
+Aleatorio,48,10,false,36,false,-4,NaN,0,8,0.0
+Aleatorio,49,0,false,76,false,-2,NaN,0,3,0.0
+Aleatorio,50,13,false,70,false,-6,96.0,4,6,0.0
+A,1,94,false,100,false,-6,NaN,0,0,0.0
+A,2,54,false,100,false,-5,NaN,0,0,0.0
+A,3,121,false,100,false,-11,NaN,0,0,0.0
+A,4,135,false,100,false,-10,NaN,0,0,0.0
+A,5,102,false,92,false,-4,NaN,0,1,0.0
+A,6,81,false,92,false,-20,NaN,0,1,0.0
+A,7,112,false,100,false,-7,NaN,0,0,0.0
+A,8,115,false,100,false,-13,NaN,0,0,0.0
+A,9,99,false,100,false,-14,NaN,0,0,0.0
+A,10,118,false,92,false,-20,NaN,0,1,0.0
+A,11,35,false,92,false,-8,NaN,0,1,0.0
+A,12,72,false,92,false,-10,NaN,0,1,0.0
+A,13,102,false,100,false,-11,NaN,0,0,0.0
+A,14,56,false,92,false,-15,NaN,0,1,0.0
+A,15,98,false,92,false,-7,NaN,0,1,0.0
+A,16,74,false,100,false,-20,NaN,0,0,0.0
+A,17,152,false,100,false,-22,NaN,0,0,0.0
+A,18,95,false,93,false,-23,NaN,0,1,0.0
+A,19,71,false,92,false,-24,NaN,0,1,0.0
+A,20,169,false,100,false,-19,NaN,0,0,0.0
+A,21,106,false,92,false,-15,NaN,0,1,0.0
+A,22,135,false,92,false,-12,NaN,0,1,0.0
+A,23,92,false,76,false,-15,NaN,0,3,0.0
+A,24,114,false,100,false,-32,NaN,0,0,0.0
+A,25,89,false,76,false,-25,NaN,0,3,0.0
+A,26,138,false,100,false,-10,NaN,0,0,0.0
+A,27,121,false,100,false,-20,NaN,0,0,0.0
+A,28,72,false,92,false,-7,NaN,0,1,0.0
+A,29,155,false,100,false,-23,NaN,0,0,0.0
+A,30,98,false,100,false,-19,NaN,0,0,0.0
+A,31,151,false,100,false,-24,NaN,0,0,0.0
+A,32,86,false,92,false,-26,NaN,0,1,0.0
+A,33,152,false,100,false,-27,NaN,0,0,0.0
+A,34,31,false,76,false,-21,NaN,0,3,0.0
+A,35,71,false,76,false,-32,NaN,0,3,0.0
+A,36,69,false,76,false,-33,NaN,0,3,0.0
+A,37,179,false,100,false,-31,NaN,0,0,0.0
+A,38,82,false,84,false,-15,92.0,1,3,0.0
+A,39,92,false,100,false,-23,NaN,0,0,0.0
+A,40,105,false,92,false,-35,NaN,0,1,0.0
+A,41,95,false,100,false,-6,NaN,0,0,0.0
+A,42,64,false,100,false,-15,NaN,0,0,0.0
+A,43,58,false,76,false,-31,NaN,0,3,0.0
+A,44,93,false,76,false,-15,NaN,0,3,0.0
+A,45,218,false,100,false,-28,NaN,0,0,0.0
+A,46,96,false,76,false,-26,NaN,0,3,0.0
+A,47,126,false,92,false,-16,NaN,0,1,0.0
+A,48,115,false,108,false,-13,84.0,1,1,0.0
+A,49,69,false,83,false,-37,NaN,0,3,0.0
+A,50,138,false,92,false,-26,NaN,0,1,0.0
+A+miedo,1,464,true,400,false,11,14.5,4,0,0.38039469603310394
+A+miedo,2,267,true,400,false,13,15.75,4,0,0.3760991936818395
+A+miedo,3,377,true,400,false,7,12.5,4,0,0.44145066402378574
+A+miedo,4,331,true,400,false,8,15.25,4,0,0.34796350999015546
+A+miedo,5,448,true,400,false,9,14.75,4,0,0.37977002702891455
+A+miedo,6,82,false,100,false,-2,NaN,0,0,0.5026478575527726
+A+miedo,7,384,true,400,false,10,14.0,4,0,0.4112075076456434
+A+miedo,8,468,true,400,false,12,14.5,4,1,0.3997647389611228
+A+miedo,9,462,true,400,false,9,11.25,4,0,0.42199206171671994
+A+miedo,10,402,true,400,false,8,13.75,4,3,0.4128247634658866
+A+miedo,11,257,true,400,false,5,13.5,4,1,0.4043394763825395
+A+miedo,12,348,true,400,false,7,12.25,4,1,0.4130533769621846
+A+miedo,13,301,true,400,false,5,14.5,4,1,0.3846246010048083
+A+miedo,14,294,true,400,false,13,14.75,4,1,0.40327099253146803
+A+miedo,15,565,true,400,false,0,11.0,4,1,0.42450917695844487
+A+miedo,16,460,true,400,false,7,12.75,4,0,0.4540884370803668
+A+miedo,17,464,true,400,false,10,14.5,4,0,0.3758774676696405
+A+miedo,18,388,true,400,false,10,14.25,4,1,0.4576957751387949
+A+miedo,19,375,true,400,false,6,13.0,4,0,0.42293850214664075
+A+miedo,20,349,true,400,false,10,12.25,4,3,0.4333982695545281
+A+miedo,21,349,true,400,false,11,14.75,4,0,0.3995529098553149
+A+miedo,22,370,true,400,false,4,11.5,4,0,0.4212445338723992
+A+miedo,23,405,true,400,false,9,14.75,4,0,0.42666120463601925
+A+miedo,24,325,true,400,false,13,15.5,4,0,0.3760884106739557
+A+miedo,25,431,true,400,false,10,16.25,4,1,0.4021378826234796
+A+miedo,26,370,true,400,false,12,15.0,4,0,0.4275182156593578
+A+miedo,27,309,true,400,false,9,15.0,4,0,0.41720897341676616
+A+miedo,28,221,true,400,false,6,14.5,4,1,0.42672762220662297
+A+miedo,29,329,true,400,false,12,15.8,5,3,0.44563012757131587
+A+miedo,30,373,true,400,false,10,13.5,4,0,0.4385636511314621
+A+miedo,31,534,true,400,false,6,9.5,4,0,0.45538740888424245
+A+miedo,32,369,true,400,false,12,14.25,4,0,0.39582264589988697
+A+miedo,33,483,true,400,false,12,15.0,4,0,0.37252266400505285
+A+miedo,34,346,true,400,false,9,15.6,5,3,0.40080364132162216
+A+miedo,35,299,true,400,false,9,16.2,5,3,0.42549469380897664
+A+miedo,36,304,true,400,false,16,17.25,4,0,0.3661554762978505
+A+miedo,37,390,true,400,false,14,16.25,4,1,0.40437478803830373
+A+miedo,38,379,true,400,false,11,31.0,5,3,0.46568175486906
+A+miedo,39,429,true,400,false,12,14.25,4,1,0.385483726310306
+A+miedo,40,411,true,400,false,4,14.5,4,1,0.3867789691968232
+A+miedo,41,443,true,400,false,11,15.25,4,1,0.40770891262502706
+A+miedo,42,301,true,400,false,12,14.5,4,0,0.39208344397480793
+A+miedo,43,322,true,400,false,7,15.6,5,3,0.38778623057767353
+A+miedo,44,490,true,400,false,12,15.0,4,1,0.418203282253201
+A+miedo,45,334,true,400,false,12,14.75,4,0,0.41608079972796275
+A+miedo,46,309,true,400,false,10,14.5,4,1,0.42526003709207005
+A+miedo,47,466,true,400,false,9,13.5,4,0,0.4281919892975582
+A+miedo,48,432,true,400,false,15,30.4,5,0,0.34922232829194977
+A+miedo,49,372,true,400,false,9,15.2,5,3,0.4161547413086133
+A+miedo,50,425,true,400,false,8,13.75,4,0,0.40872527941891823
+A+miedo constante,1,367,true,400,false,10,12.75,4,1,0.409343787760637
+A+miedo constante,2,299,true,400,false,13,13.75,4,0,0.409343787760637
+A+miedo constante,3,371,true,400,false,10,12.25,4,0,0.409343787760637
+A+miedo constante,4,338,true,400,false,2,10.5,4,0,0.409343787760637
+A+miedo constante,5,426,false,370,true,-1,10.0,3,0,0.40934378776063707
+A+miedo constante,6,111,false,100,false,-13,NaN,0,0,0.4093437877606372
+A+miedo constante,7,380,true,400,false,12,13.25,4,0,0.409343787760637
+A+miedo constante,8,471,true,400,false,13,13.25,4,0,0.409343787760637
+A+miedo constante,9,465,true,400,false,6,11.5,4,0,0.409343787760637
+A+miedo constante,10,426,true,400,false,3,8.5,4,3,0.409343787760637
+A+miedo constante,11,273,true,400,false,3,9.5,4,1,0.409343787760637
+A+miedo constante,12,450,true,400,false,7,9.5,4,1,0.409343787760637
+A+miedo constante,13,350,true,400,false,5,17.5,4,1,0.409343787760637
+A+miedo constante,14,352,true,400,false,5,11.75,4,0,0.409343787760637
+A+miedo constante,15,601,true,400,false,0,8.0,4,1,0.409343787760637
+A+miedo constante,16,436,true,400,false,10,12.75,4,0,0.409343787760637
+A+miedo constante,17,489,true,400,false,11,13.0,4,0,0.409343787760637
+A+miedo constante,18,377,true,400,false,10,12.0,4,1,0.409343787760637
+A+miedo constante,19,371,true,400,false,6,10.75,4,0,0.409343787760637
+A+miedo constante,20,408,true,400,false,3,10.25,4,1,0.409343787760637
+A+miedo constante,21,369,true,400,false,5,8.25,4,0,0.409343787760637
+A+miedo constante,22,440,true,400,false,4,9.5,4,0,0.409343787760637
+A+miedo constante,23,404,true,400,false,9,12.0,4,0,0.409343787760637
+A+miedo constante,24,338,true,400,false,9,12.0,4,0,0.409343787760637
+A+miedo constante,25,431,true,400,false,13,13.5,4,0,0.409343787760637
+A+miedo constante,26,339,true,400,false,10,12.5,4,0,0.409343787760637
+A+miedo constante,27,288,true,400,false,9,12.5,4,0,0.409343787760637
+A+miedo constante,28,218,true,400,false,6,12.0,4,1,0.409343787760637
+A+miedo constante,29,364,true,400,false,9,12.25,4,3,0.409343787760637
+A+miedo constante,30,386,true,400,false,10,12.0,4,0,0.409343787760637
+A+miedo constante,31,577,true,400,false,6,10.5,4,0,0.409343787760637
+A+miedo constante,32,329,true,400,false,8,11.75,4,0,0.409343787760637
+A+miedo constante,33,440,true,400,false,12,13.0,4,0,0.409343787760637
+A+miedo constante,34,334,true,400,false,8,12.25,4,3,0.409343787760637
+A+miedo constante,35,289,true,400,false,9,12.25,4,3,0.409343787760637
+A+miedo constante,36,258,true,400,false,9,12.0,4,0,0.409343787760637
+A+miedo constante,37,385,true,400,false,14,14.0,4,1,0.409343787760637
+A+miedo constante,38,449,true,400,false,12,13.5,4,0,0.409343787760637
+A+miedo constante,39,456,true,400,false,10,13.0,4,0,0.409343787760637
+A+miedo constante,40,361,true,400,false,10,14.5,4,0,0.409343787760637
+A+miedo constante,41,450,true,400,false,10,12.0,4,1,0.409343787760637
+A+miedo constante,42,334,true,400,false,8,11.5,4,0,0.409343787760637
+A+miedo constante,43,112,false,100,false,-4,NaN,0,0,0.4093437877606372
+A+miedo constante,44,465,true,400,false,12,13.5,4,1,0.409343787760637
+A+miedo constante,45,166,false,100,false,-12,NaN,0,0,0.4093437877606372
+A+miedo constante,46,330,true,400,false,12,13.0,4,0,0.409343787760637
+A+miedo constante,47,442,true,400,false,7,12.0,4,0,0.409343787760637
+A+miedo constante,48,428,true,400,false,13,28.0,5,0,0.409343787760637
+A+miedo constante,49,326,true,400,false,7,12.5,4,3,0.409343787760637
+A+miedo constante,50,337,false,271,false,-7,10.5,2,1,0.409343787760637
+A+miedo desacoplado,1,320,true,400,false,2,12.25,4,1,0.38039469603310366
+A+miedo desacoplado,2,313,true,400,false,4,12.5,4,0,0.3760991936818395
+A+miedo desacoplado,3,309,true,400,false,8,12.25,4,0,0.44145066402378574
+A+miedo desacoplado,4,138,false,100,false,-8,NaN,0,0,0.36698960861984026
+A+miedo desacoplado,5,149,false,150,false,-3,26.0,1,3,0.4340380742057763
+A+miedo desacoplado,6,342,true,400,false,8,12.5,4,3,0.5026478575527726
+A+miedo desacoplado,7,312,true,400,false,4,15.6,5,3,0.4112075076456435
+A+miedo desacoplado,8,425,true,400,false,5,14.0,4,3,0.39976473896112275
+A+miedo desacoplado,9,116,false,100,false,-11,NaN,0,0,0.4145217103988953
+A+miedo desacoplado,10,398,true,400,false,5,9.25,4,3,0.4128247634658866
+A+miedo desacoplado,11,224,true,400,false,7,11.25,4,0,0.40433947638253953
+A+miedo desacoplado,12,390,true,400,false,4,11.5,4,0,0.4130533769621846
+A+miedo desacoplado,13,96,false,100,false,-11,NaN,0,0,0.35338666078064607
+A+miedo desacoplado,14,310,true,400,false,4,7.75,4,1,0.40327099253146814
+A+miedo desacoplado,15,85,false,92,false,-2,NaN,0,1,0.4276944860720355
+A+miedo desacoplado,16,500,true,400,false,6,12.0,4,0,0.4540884370803667
+A+miedo desacoplado,17,136,false,100,false,-16,NaN,0,0,0.33104196395455465
+A+miedo desacoplado,18,304,true,400,false,5,10.5,4,1,0.4576957751387948
+A+miedo desacoplado,19,293,true,400,false,4,6.75,4,0,0.4229385021466408
+A+miedo desacoplado,20,119,false,100,false,0,NaN,0,0,0.40462086975052913
+A+miedo desacoplado,21,314,true,400,false,6,14.5,4,3,0.399552909855315
+A+miedo desacoplado,22,251,false,254,false,-1,19.0,2,1,0.4151075404604166
+A+miedo desacoplado,23,402,true,400,false,3,6.5,4,0,0.4266612046360192
+A+miedo desacoplado,24,270,false,183,false,-7,17.0,1,0,0.3794530360402687
+A+miedo desacoplado,25,342,true,400,false,5,14.0,4,0,0.40213788262347966
+A+miedo desacoplado,26,377,true,400,false,11,16.75,4,0,0.42751821565935794
+A+miedo desacoplado,27,311,true,400,false,4,11.0,4,0,0.41720897341676616
+A+miedo desacoplado,28,209,true,400,false,6,10.75,4,1,0.42672762220662297
+A+miedo desacoplado,29,379,true,400,false,14,16.0,4,0,0.44563012757131565
+A+miedo desacoplado,30,208,false,194,false,-19,6.0,1,0,0.41498452026430255
+A+miedo desacoplado,31,135,false,100,false,-33,NaN,0,0,0.4781884971349889
+A+miedo desacoplado,32,342,true,400,false,3,12.75,4,0,0.3958226458998869
+A+miedo desacoplado,33,470,true,400,false,8,12.75,4,0,0.3725226640050531
+A+miedo desacoplado,34,314,true,400,false,3,10.25,4,3,0.40080364132162216
+A+miedo desacoplado,35,108,false,100,false,-11,NaN,0,0,0.41070270274889586
+A+miedo desacoplado,36,242,true,400,false,4,9.0,4,0,0.3661554762978505
+A+miedo desacoplado,37,424,true,400,false,5,10.25,4,0,0.40437478803830373
+A+miedo desacoplado,38,294,true,400,false,4,16.2,5,3,0.46568175486905994
+A+miedo desacoplado,39,338,false,279,false,-9,10.5,2,0,0.38948710349688603
+A+miedo desacoplado,40,378,true,400,false,4,14.75,4,1,0.3867789691968231
+A+miedo desacoplado,41,345,true,400,false,8,9.5,4,1,0.40770891262502706
+A+miedo desacoplado,42,276,true,400,false,2,7.5,4,0,0.3920834439748079
+A+miedo desacoplado,43,128,false,100,false,-6,NaN,0,0,0.39236017273383156
+A+miedo desacoplado,44,219,false,193,false,-13,7.0,1,0,0.43059379624337546
+A+miedo desacoplado,45,367,true,400,false,11,14.25,4,0,0.4160807997279628
+A+miedo desacoplado,46,316,true,400,false,15,20.8,5,0,0.4252600370920701
+A+miedo desacoplado,47,386,false,345,false,-6,10.333333333333334,3,3,0.43197522845367115
+A+miedo desacoplado,48,442,true,400,false,6,38.0,6,1,0.34922232829194966
+A+miedo desacoplado,49,425,true,400,false,6,20.25,4,0,0.4161547413086133
+A+miedo desacoplado,50,360,false,270,false,-7,15.0,2,0,0.40744367017585875
+B,1,480,false,397,true,0,1.0,3,0,0.0
+B,2,253,false,394,true,-2,2.0,3,0,0.0
+B,3,121,false,100,false,-11,NaN,0,0,0.0
+B,4,328,true,400,false,1,1.75,4,0,0.0
+B,5,444,false,380,true,-5,4.0,3,1,0.0
+B,6,81,false,92,false,-20,NaN,0,1,0.0
+B,7,115,false,100,false,-6,NaN,0,0,0.0
+B,8,426,true,400,false,-5,2.0,4,3,0.0
+B,9,428,false,395,true,-10,1.6666666666666667,3,0,0.0
+B,10,118,false,92,false,-20,NaN,0,1,0.0
+B,11,35,false,92,false,-8,NaN,0,1,0.0
+B,12,72,false,92,false,-10,NaN,0,1,0.0
+B,13,325,true,400,false,1,20.6,5,0,0.0
+B,14,26,false,100,false,-12,NaN,0,0,0.0
+B,15,598,false,367,true,-20,8.333333333333334,3,1,0.0
+B,16,74,false,100,false,-33,NaN,0,0,0.0
+B,17,479,true,400,false,1,1.5,4,0,0.0
+B,18,290,true,400,false,1,1.75,4,1,0.0
+B,19,71,false,92,false,-24,NaN,0,1,0.0
+B,20,169,false,100,false,-19,NaN,0,0,0.0
+B,21,106,false,92,false,-15,NaN,0,1,0.0
+B,22,135,false,92,false,-12,NaN,0,1,0.0
+B,23,408,true,400,false,1,1.75,4,1,0.0
+B,24,213,false,190,false,-8,2.0,1,1,0.0
+B,25,396,true,400,false,-7,1.75,4,3,0.0
+B,26,445,true,400,false,1,3.5,4,0,0.0
+B,27,121,false,100,false,-19,NaN,0,0,0.0
+B,28,211,true,400,false,1,1.75,4,1,0.0
+B,29,434,true,400,false,1,1.5,4,1,0.0
+B,30,98,false,100,false,-34,NaN,0,0,0.0
+B,31,132,false,100,false,-10,NaN,0,0,0.0
+B,32,93,false,100,false,-12,NaN,0,0,0.0
+B,33,391,true,400,false,1,1.75,4,0,0.0
+B,34,392,true,400,false,1,1.5,4,3,0.0
+B,35,370,false,394,true,-12,2.0,3,0,0.0
+B,36,42,false,100,false,-1,NaN,0,0,0.0
+B,37,110,false,100,false,0,NaN,0,0,0.0
+B,38,415,true,400,false,1,20.8,5,3,0.0
+B,39,86,false,100,false,0,NaN,0,0,0.0
+B,40,358,true,400,false,1,1.5,4,1,0.0
+B,41,363,true,400,false,1,1.5,4,0,0.0
+B,42,64,false,100,false,-33,NaN,0,0,0.0
+B,43,394,true,400,false,-2,5.25,4,3,0.0
+B,44,43,false,76,false,-7,NaN,0,3,0.0
+B,45,425,false,395,true,-6,1.6666666666666667,3,0,0.0
+B,46,353,false,389,true,-28,1.0,3,1,0.0
+B,47,126,false,92,false,-16,NaN,0,1,0.0
+B,48,487,false,398,true,-20,23.5,4,1,0.0
+B,49,79,false,100,false,-6,NaN,0,0,0.0
+B,50,424,true,400,false,1,1.75,4,1,0.0
+B+miedo,1,421,true,400,false,11,15.5,4,0,0.3557642745480539
+B+miedo,2,267,true,400,false,13,15.75,4,0,0.3760991936818395
+B+miedo,3,322,true,400,false,14,16.0,4,0,0.41674236185149893
+B+miedo,4,341,true,400,false,12,17.0,4,0,0.3467028953453598
+B+miedo,5,448,true,400,false,9,14.75,4,0,0.37977002702891455
+B+miedo,6,318,true,400,false,5,13.5,4,1,0.4308330067696841
+B+miedo,7,363,true,400,false,10,15.5,4,0,0.38795675762670256
+B+miedo,8,435,true,400,false,15,16.5,4,1,0.32891766528428995
+B+miedo,9,442,true,400,false,12,15.0,4,0,0.39229369694731536
+B+miedo,10,402,true,400,false,12,14.75,4,3,0.40173007862783505
+B+miedo,11,257,true,400,false,5,13.5,4,1,0.4043394763825395
+B+miedo,12,354,true,400,false,7,12.75,4,1,0.4093126141822283
+B+miedo,13,254,true,400,false,14,15.5,4,0,0.39125426619024745
+B+miedo,14,294,true,400,false,13,15.25,4,1,0.4002783085957908
+B+miedo,15,568,true,400,false,10,13.75,4,0,0.4031085561197709
+B+miedo,16,330,true,400,false,14,15.75,4,0,0.37017667035055085
+B+miedo,17,471,true,400,false,10,13.5,4,0,0.4391165958066627
+B+miedo,18,385,true,400,false,14,17.5,4,0,0.40497692250262063
+B+miedo,19,378,true,400,false,8,13.5,4,0,0.4223732065829835
+B+miedo,20,302,true,400,false,11,15.2,5,3,0.4121368385755149
+B+miedo,21,386,true,400,false,11,15.25,4,0,0.394530116145553
+B+miedo,22,356,true,400,false,6,13.5,4,0,0.404101109412529
+B+miedo,23,421,true,400,false,15,16.0,4,0,0.4146052372571291
+B+miedo,24,325,true,400,false,13,16.0,4,0,0.3785878863879734
+B+miedo,25,398,true,400,false,12,17.75,4,1,0.38715653963038865
+B+miedo,26,372,true,400,false,13,16.0,4,0,0.38847814814979015
+B+miedo,27,309,true,400,false,9,15.0,4,0,0.41720897341676616
+B+miedo,28,218,true,400,false,6,13.25,4,1,0.41282820734868564
+B+miedo,29,329,true,400,false,12,16.6,5,3,0.413280875784516
+B+miedo,30,392,true,400,false,12,16.0,4,0,0.3686704966676335
+B+miedo,31,518,true,400,false,9,14.0,4,0,0.38126003526655244
+B+miedo,32,363,true,400,false,12,16.5,4,0,0.34511440351498524
+B+miedo,33,440,true,400,false,14,17.25,4,1,0.3183750721788886
+B+miedo,34,337,true,400,false,9,16.0,5,3,0.38899731621887396
+B+miedo,35,327,true,400,false,15,16.25,4,0,0.4119721867021283
+B+miedo,36,304,true,400,false,16,17.25,4,0,0.3661554762978505
+B+miedo,37,390,true,400,false,14,16.25,4,1,0.40514164933573965
+B+miedo,38,399,true,400,false,11,31.4,5,3,0.4384747809494982
+B+miedo,39,426,true,400,false,12,14.75,4,1,0.3833328660786089
+B+miedo,40,351,true,400,false,11,15.25,4,1,0.3876219079677353
+B+miedo,41,334,true,400,false,14,17.25,4,1,0.3311924519224224
+B+miedo,42,301,true,400,false,12,14.5,4,0,0.39208344397480793
+B+miedo,43,358,true,400,false,12,17.25,4,1,0.3904615525582747
+B+miedo,44,510,true,400,false,12,15.75,4,1,0.4036193259960977
+B+miedo,45,334,true,400,false,12,15.25,4,0,0.407422145378643
+B+miedo,46,316,true,400,false,12,15.25,4,0,0.3949178294068287
+B+miedo,47,426,true,400,false,9,14.5,4,0,0.40737524489032295
+B+miedo,48,422,true,400,false,15,30.8,5,0,0.34725398315388245
+B+miedo,49,366,true,400,false,12,16.4,5,3,0.3973384742362137
+B+miedo,50,406,true,400,false,8,15.25,4,1,0.3871325828353644
+B+miedo constante,1,371,true,400,false,10,32.5,6,1,0.3907714746413016
+B+miedo constante,2,346,true,400,false,13,13.25,4,0,0.3907714746413016
+B+miedo constante,3,377,true,400,false,10,12.75,4,0,0.3907714746413016
+B+miedo constante,4,344,true,400,false,11,13.0,4,0,0.3907714746413016
+B+miedo constante,5,497,true,400,false,7,15.0,4,0,0.3907714746413016
+B+miedo constante,6,333,true,400,false,6,11.75,4,0,0.3907714746413016
+B+miedo constante,7,380,true,400,false,12,13.25,4,0,0.3907714746413016
+B+miedo constante,8,464,true,400,false,11,12.75,4,0,0.3907714746413016
+B+miedo constante,9,471,true,400,false,12,13.0,4,0,0.3907714746413016
+B+miedo constante,10,413,true,400,false,10,12.25,4,3,0.3907714746413016
+B+miedo constante,11,267,true,400,false,3,11.0,4,1,0.3907714746413016
+B+miedo constante,12,331,true,400,false,7,11.75,4,1,0.3907714746413016
+B+miedo constante,13,257,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,14,352,true,400,false,5,11.75,4,0,0.3907714746413016
+B+miedo constante,15,571,true,400,false,0,11.0,4,1,0.3907714746413016
+B+miedo constante,16,416,true,400,false,9,11.75,4,0,0.3907714746413016
+B+miedo constante,17,489,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,18,378,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,19,371,true,400,false,6,10.75,4,0,0.3907714746413016
+B+miedo constante,20,411,true,400,false,3,12.5,4,1,0.3907714746413016
+B+miedo constante,21,363,true,400,false,5,11.75,4,0,0.3907714746413016
+B+miedo constante,22,416,true,400,false,6,11.5,4,0,0.3907714746413016
+B+miedo constante,23,408,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,24,315,true,400,false,12,13.0,4,0,0.3907714746413016
+B+miedo constante,25,431,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,26,339,true,400,false,10,12.5,4,0,0.3907714746413016
+B+miedo constante,27,288,true,400,false,9,12.5,4,0,0.3907714746413016
+B+miedo constante,28,215,true,400,false,6,12.5,4,1,0.3907714746413016
+B+miedo constante,29,395,true,400,false,12,13.25,4,3,0.3907714746413016
+B+miedo constante,30,379,true,400,false,12,13.0,4,0,0.3907714746413016
+B+miedo constante,31,594,true,400,false,11,12.5,4,0,0.3907714746413016
+B+miedo constante,32,339,true,400,false,12,13.25,4,0,0.3907714746413016
+B+miedo constante,33,485,true,400,false,13,13.25,4,1,0.3907714746413016
+B+miedo constante,34,363,true,400,false,9,13.75,4,3,0.3907714746413016
+B+miedo constante,35,350,true,400,false,13,13.25,4,0,0.3907714746413016
+B+miedo constante,36,264,true,400,false,13,13.5,4,0,0.3907714746413016
+B+miedo constante,37,414,true,400,false,12,20.2,5,1,0.3907714746413016
+B+miedo constante,38,449,true,400,false,12,13.5,4,0,0.3907714746413016
+B+miedo constante,39,429,true,400,false,5,11.25,4,0,0.3907714746413016
+B+miedo constante,40,381,true,400,false,10,13.0,4,0,0.3907714746413016
+B+miedo constante,41,368,true,400,false,11,13.0,4,0,0.3907714746413016
+B+miedo constante,42,307,true,400,false,10,12.0,4,0,0.3907714746413016
+B+miedo constante,43,368,true,400,false,7,11.75,4,0,0.3907714746413016
+B+miedo constante,44,465,true,400,false,12,13.5,4,1,0.3907714746413016
+B+miedo constante,45,357,true,400,false,12,13.25,4,0,0.3907714746413016
+B+miedo constante,46,330,true,400,false,12,13.0,4,0,0.3907714746413016
+B+miedo constante,47,442,true,400,false,7,12.0,4,0,0.3907714746413016
+B+miedo constante,48,404,true,400,false,8,26.2,5,0,0.3907714746413016
+B+miedo constante,49,339,true,400,false,7,15.4,5,3,0.3907714746413016
+B+miedo constante,50,380,true,400,false,4,12.75,4,1,0.3907714746413016
+B+miedo desacoplado,1,387,true,400,false,9,13.5,4,1,0.355764274548054
+B+miedo desacoplado,2,313,true,400,false,4,12.5,4,0,0.3760991936818395
+B+miedo desacoplado,3,332,true,400,false,7,11.75,4,0,0.41674236185149893
+B+miedo desacoplado,4,338,true,400,false,4,7.75,4,0,0.3467028953453597
+B+miedo desacoplado,5,392,true,400,false,6,13.0,4,1,0.37977002702891466
+B+miedo desacoplado,6,336,true,400,false,6,15.0,4,3,0.43083300676968395
+B+miedo desacoplado,7,348,true,400,false,4,9.75,4,0,0.3879567576267026
+B+miedo desacoplado,8,459,true,400,false,3,12.5,4,3,0.3289176652842901
+B+miedo desacoplado,9,409,true,400,false,2,12.25,4,0,0.3922936969473153
+B+miedo desacoplado,10,411,true,400,false,5,12.75,4,0,0.401730078627835
+B+miedo desacoplado,11,220,true,400,false,6,12.75,4,0,0.40433947638253953
+B+miedo desacoplado,12,418,true,400,false,7,18.5,4,0,0.4093126141822283
+B+miedo desacoplado,13,305,true,400,false,5,27.6,5,0,0.39125426619024745
+B+miedo desacoplado,14,297,true,400,false,7,10.0,4,0,0.4002783085957909
+B+miedo desacoplado,15,555,true,400,false,0,13.75,4,1,0.4031085561197708
+B+miedo desacoplado,16,463,true,400,false,8,13.5,4,1,0.37017667035055085
+B+miedo desacoplado,17,488,true,400,false,8,14.5,4,1,0.43911659580666246
+B+miedo desacoplado,18,344,true,400,false,7,10.0,4,0,0.4049769225026206
+B+miedo desacoplado,19,362,true,400,false,7,20.5,4,1,0.4223732065829834
+B+miedo desacoplado,20,281,true,400,false,4,5.0,4,3,0.4121368385755149
+B+miedo desacoplado,21,317,true,400,false,6,14.5,4,3,0.39453011614555306
+B+miedo desacoplado,22,433,true,400,false,10,12.75,4,0,0.40410110941252897
+B+miedo desacoplado,23,340,true,400,false,6,10.5,4,0,0.4146052372571289
+B+miedo desacoplado,24,339,true,400,false,4,8.5,4,0,0.3785878863879734
+B+miedo desacoplado,25,308,true,400,false,6,13.0,4,0,0.38715653963038876
+B+miedo desacoplado,26,334,true,400,false,4,9.5,4,0,0.38847814814979015
+B+miedo desacoplado,27,304,true,400,false,7,10.75,4,0,0.41720897341676616
+B+miedo desacoplado,28,202,true,400,false,5,9.25,4,1,0.41282820734868575
+B+miedo desacoplado,29,369,true,400,false,10,16.5,4,1,0.4132808757845159
+B+miedo desacoplado,30,366,true,400,false,5,16.0,4,0,0.3686704966676335
+B+miedo desacoplado,31,504,true,400,false,6,12.0,4,0,0.38126003526655244
+B+miedo desacoplado,32,369,true,400,false,6,15.0,4,0,0.34511440351498507
+B+miedo desacoplado,33,468,true,400,false,3,9.0,4,0,0.3183750721788886
+B+miedo desacoplado,34,340,true,400,false,3,10.25,4,3,0.38899731621887407
+B+miedo desacoplado,35,312,true,400,false,6,12.5,4,0,0.4119721867021283
+B+miedo desacoplado,36,301,true,400,false,7,11.5,4,0,0.3661554762978505
+B+miedo desacoplado,37,418,true,400,false,7,10.75,4,0,0.4051416493357397
+B+miedo desacoplado,38,393,true,400,false,5,27.4,5,3,0.43847478094949816
+B+miedo desacoplado,39,386,true,400,false,12,13.75,4,0,0.38333286607860884
+B+miedo desacoplado,40,332,true,400,false,7,13.25,4,1,0.3876219079677352
+B+miedo desacoplado,41,410,true,400,false,12,16.5,4,1,0.33119245192242247
+B+miedo desacoplado,42,252,true,400,false,10,14.25,4,0,0.3920834439748079
+B+miedo desacoplado,43,366,true,400,false,9,12.0,4,0,0.39046155255827464
+B+miedo desacoplado,44,359,true,400,false,8,12.5,4,0,0.4036193259960977
+B+miedo desacoplado,45,306,true,400,false,7,15.25,4,0,0.407422145378643
+B+miedo desacoplado,46,326,true,400,false,-2,12.75,4,1,0.3949178294068287
+B+miedo desacoplado,47,410,true,400,false,8,10.25,4,0,0.4073752448903229
+B+miedo desacoplado,48,436,true,400,false,8,39.0,6,1,0.34725398315388256
+B+miedo desacoplado,49,363,true,400,false,2,10.75,4,1,0.3973384742362138
+B+miedo desacoplado,50,379,true,400,false,6,15.0,4,3,0.38713258283536434
