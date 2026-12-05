@@ -17,16 +17,16 @@ function experimento_principal(T)
     resultados = Pair{String,Vector{Episodio}}[
         "Aleatorio" => correr(s -> Aleatorio(MersenneTwister(1000 + s)); T)]
     for (familia, deliberacion) in ("A" => MIOPE, "B" => INSTRUMENTAL)
-        push!(resultados, familia => correr(_ -> capas(deliberacion, SinMiedo(); T); T))
-        dinamico = correr(_ -> capas(deliberacion, MiedoDinamico(); T); T)
+        push!(resultados, familia => correr(_ -> capas(deliberacion, Ausente(); T); T))
+        dinamico = correr(_ -> capas(deliberacion, Dinamica(); T); T)
         push!(resultados, "$familia+miedo" => dinamico)
 
         m_medio = mean(reduce(vcat, [e.miedo for e in dinamico]))
         trazas = Dict(s => shuffle(MersenneTwister(s), e.miedo) for (s, e) in zip(SEMILLAS, dinamico))
         push!(resultados, "$familia+miedo constante" =>
-              correr(_ -> capas(deliberacion, MiedoConstante(m_medio); T); T))
+              correr(_ -> capas(deliberacion, Constante(m_medio); T); T))
         push!(resultados, "$familia+miedo desacoplado" =>
-              correr(s -> capas(deliberacion, MiedoDesacoplado(trazas[s]); T); T))
+              correr(s -> capas(deliberacion, Desacoplada(trazas[s]); T); T))
     end
     resultados
 end
@@ -55,7 +55,7 @@ function sensibilidad_umbral(T)
               "|---|---|---|---|---|---|"]
     for (nombre, deliberacion) in ("A+miedo" => MIOPE, "B+miedo" => INSTRUMENTAL), umbral in (10, 20, 30, 40, 50)
         parametros_miedo = ParametrosMiedo(; umbral)
-        eps = correr(_ -> capas(deliberacion, MiedoDinamico(); T, parametros_miedo); T)
+        eps = correr(_ -> capas(deliberacion, Dinamica(); T, parametros_miedo); T)
         push!(lineas, @sprintf("| %s | %d | %s | %s | %s | %.2f |", nombre, umbral,
               con_ic(porcentaje([e.vivo for e in eps])),
               con_ic([e.puntos for e in eps]),
@@ -68,7 +68,7 @@ end
 function dependencia_horizonte(; conoce_fuego)
     lineas = ["| Configuración | T | Supervivencia (%) | Puntos | Muertes tardías (%) | Tick medio de muerte |",
               "|---|---|---|---|---|---|"]
-    for T in (400, 800), (nombre, fuente) in ("B" => SinMiedo(), "B+miedo" => MiedoDinamico())
+    for T in (400, 800), (nombre, fuente) in ("B" => Ausente(), "B+miedo" => Dinamica())
         eps = correr(_ -> capas(INSTRUMENTAL, fuente; T, conoce_fuego); T)
         muertes = [e.t_final for e in eps if !e.vivo]
         push!(lineas, @sprintf("| %s | %d | %s | %s | %.0f | %s |", nombre, T,

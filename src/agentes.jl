@@ -4,16 +4,21 @@ end
 
 decidir!(a::Aleatorio, per::Percepcion) = rand(a.rng, [d for (d, muro) in zip(MOVS, per.muros) if !muro])
 
-# De dónde sale el valor de m en cada tick: la capa emocional real y sus controles de ablación.
-abstract type FuenteMiedo end
-struct SinMiedo <: FuenteMiedo end
-struct MiedoDinamico <: FuenteMiedo end
-struct MiedoConstante <: FuenteMiedo
-    m::Float64
+# De dónde sale el valor de una emoción en cada tick: la capa emocional real y sus controles de ablación.
+abstract type FuenteEmocion end
+struct Ausente <: FuenteEmocion end
+struct Dinamica <: FuenteEmocion end
+struct Constante <: FuenteEmocion
+    valor::Float64
 end
-struct MiedoDesacoplado <: FuenteMiedo
+struct Desacoplada <: FuenteEmocion
     traza::Vector{Float64}
 end
+
+valor_emocion(::Ausente, _, _, _, _) = 0.0
+valor_emocion(f::Constante, _, _, _, _) = f.valor
+valor_emocion(f::Desacoplada, _, _, _, t) = f.traza[mod1(t, length(f.traza))]
+valor_emocion(::Dinamica, actual, senal, q, _) = clamp((1 - q.decaimiento) * actual + q.ganancia * senal, 0.0, 1.0)
 
 Base.@kwdef struct ParametrosMiedo
     ganancia::Float64    = 0.2
@@ -48,7 +53,7 @@ mutable struct AgenteCapas <: Agente
     horizonte::Int
     deliberacion::ParametrosDeliberacion
     parametros_miedo::ParametrosMiedo
-    fuente::FuenteMiedo
+    fuente::FuenteEmocion
     fuego::BitMatrix               # fuego que el agente ha descubierto
     dist_cargador::Matrix{Int}     # coste de volver al cargador según lo que cree del mapa
     recursos::Dict{Pos,Int}
@@ -59,12 +64,12 @@ mutable struct AgenteCapas <: Agente
 end
 
 # Conoce muros y cargador; el fuego, salvo que `conoce_fuego`, lo descubre la capa reactiva.
-function AgenteCapas(; horizonte, deliberacion = ParametrosDeliberacion(),
-                     parametros_miedo = ParametrosMiedo(), fuente = SinMiedo(), conoce_fuego = false)
-    muros = MAPA.muros
-    fuego = conoce_fuego ? copy(MAPA.fuego) : falses(size(muros))
-    AgenteCapas(muros, MAPA.cargador, MAPA.libres, horizonte, deliberacion, parametros_miedo, fuente,
-                fuego, dijkstra(muros, fuego, MAPA.cargador)[1], Dict{Pos,Int}(),
+function AgenteCapas(; horizonte, deliberacion = ParametrosDeliberacion(), parametros_miedo = ParametrosMiedo(),
+                     fuente = Ausente(), conoce_fuego = false, mapa = MAPA)
+    muros = mapa.muros
+    fuego = conoce_fuego ? copy(mapa.fuego) : falses(size(muros))
+    AgenteCapas(muros, mapa.cargador, mapa.libres, horizonte, deliberacion, parametros_miedo, fuente,
+                fuego, dijkstra(muros, fuego, mapa.cargador)[1], Dict{Pos,Int}(),
                 fill(-1000, size(muros)), 0.0, :ninguna, QUIETO)
 end
 
@@ -72,7 +77,7 @@ nivel_miedo(a::AgenteCapas) = a.m
 
 function decidir!(a::AgenteCapas, per::Percepcion)
     revisar_creencias!(a, per)
-    actualizar_miedo!(a, a.fuente, per)
+    actualizar_miedo!(a, per)
     propuesta = deliberar!(a, per, modular(a, per.t))
     something(reflejo!(a, per, propuesta), propuesta)
 end
@@ -99,15 +104,11 @@ function reflejo!(a::AgenteCapas, per::Percepcion, propuesta::Pos)
 end
 
 # Capa emocional: m reacciona a eventos objetivos (reserva baja, fuego adyacente) y decae.
-actualizar_miedo!(a::AgenteCapas, ::SinMiedo, _) = (a.m = 0.0)
-actualizar_miedo!(a::AgenteCapas, f::MiedoConstante, _) = (a.m = f.m)
-actualizar_miedo!(a::AgenteCapas, f::MiedoDesacoplado, per) = (a.m = f.traza[mod1(per.t, length(f.traza))])
-
-function actualizar_miedo!(a::AgenteCapas, ::MiedoDinamico, per)
+function actualizar_miedo!(a::AgenteCapas, per::Percepcion)
     q = a.parametros_miedo
     reserva = per.bateria - a.dist_cargador[per.pos]
     amenaza = max(clamp((q.umbral - reserva) / q.umbral, 0.0, 1.0), q.peso_fuego * any(per.fuego))
-    a.m = clamp((1 - q.decaimiento) * a.m + q.ganancia * amenaza, 0.0, 1.0)
+    a.m = valor_emocion(a.fuente, a.m, amenaza, q, per.t)
 end
 
 # m no elige acciones: solo transforma los parámetros con los que delibera la capa inferior.
@@ -125,10 +126,19 @@ penalizacion(p::ParametrosEfectivos, reserva) = p.riesgo * clamp((p.margen - res
 # salvo que otro deseo la supere en más de la histéresis.
 function deliberar!(a::AgenteCapas, per::Percepcion, p::ParametrosEfectivos)
     dist, prev = dijkstra(a.muros, a.fuego, per.pos)
-    utilidad(valor, destino, peso_coste) =
-        valor - peso_coste * dist[destino] -
-        penalizacion(p, per.bateria - dist[destino] - a.dist_cargador[destino])
+    utilidad = funcion_utilidad(a, per, p, dist)
+    comprometerse!(a, deseos_individuales(a, per, p, dist, utilidad), utilidad_intencion(a, per, utilidad, p), p)
+    primer_paso(prev, per.pos, a.destino)
+end
 
+# `gasto` es batería que se pierde en el destino además del camino (p. ej. la que se dona).
+function funcion_utilidad(a::AgenteCapas, per::Percepcion, p::ParametrosEfectivos, dist)
+    (valor, destino, peso_coste, gasto = 0) ->
+        valor - peso_coste * dist[destino] -
+        penalizacion(p, per.bateria - dist[destino] - gasto - a.dist_cargador[destino])
+end
+
+function deseos_individuales(a::AgenteCapas, per::Percepcion, p::ParametrosEfectivos, dist, utilidad)
     deseos = [(utilidad(0.0, a.cargador, p.lambda), :recargar, a.cargador)]
     for (q, v) in a.recursos
         dist[q] < INF && push!(deseos, (utilidad(v, q, p.lambda), :recoger, q))
@@ -136,12 +146,13 @@ function deliberar!(a::AgenteCapas, per::Percepcion, p::ParametrosEfectivos)
     candidatas = [q for q in a.libres if 0 < dist[q] < INF]
     explorar = argmax(q -> (utilidad(U_EXPLORAR, q, 0.0), per.t - a.visto_en[q] - 2dist[q]), candidatas)
     push!(deseos, (utilidad(U_EXPLORAR, explorar, 0.0), :explorar, explorar))
+end
 
+function comprometerse!(a::AgenteCapas, deseos, utilidad_actual, p::ParametrosEfectivos)
     mejor = argmax(first, deseos)
-    if mejor[1] > utilidad_intencion(a, per, utilidad, p) + p.histeresis
+    if mejor[1] > utilidad_actual + p.histeresis
         a.tipo, a.destino = mejor[2], mejor[3]
     end
-    primer_paso(prev, per.pos, a.destino)
 end
 
 function utilidad_intencion(a::AgenteCapas, per::Percepcion, utilidad, p::ParametrosEfectivos)

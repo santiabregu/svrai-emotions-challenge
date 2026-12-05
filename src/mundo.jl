@@ -75,8 +75,8 @@ function generar!(mundo::Mundo; forzar = false)
     mundo.recursos[p] = Recurso(valor, mundo.t + TTL)
 end
 
-function crear_mundo(semilla)
-    m = Mundo(MAPA, Dict{Pos,Recurso}(), 0, MersenneTwister(semilla))
+function crear_mundo(semilla; mapa = MAPA)
+    m = Mundo(mapa, Dict{Pos,Recurso}(), 0, MersenneTwister(semilla))
     for _ in 1:5
         generar!(m; forzar = true)
     end

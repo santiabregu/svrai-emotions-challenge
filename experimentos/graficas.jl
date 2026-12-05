@@ -12,11 +12,11 @@ const AZUL, NARANJA, GRIS, TINTA = "#2a78d6", "#eb6834", "#8a8984", "#52514e"
 const CONFIGURACIONES = [
     (nombre = "Aleatorio", color = GRIS,    estilo = :dot,   crear = s -> Aleatorio(MersenneTwister(1000 + s))),
     (nombre = "A",         color = AZUL,    estilo = :dash,  crear = _ -> AgenteCapas(horizonte = T)),
-    (nombre = "A+miedo",   color = AZUL,    estilo = :solid, crear = _ -> AgenteCapas(horizonte = T, fuente = MiedoDinamico())),
+    (nombre = "A+miedo",   color = AZUL,    estilo = :solid, crear = _ -> AgenteCapas(horizonte = T, fuente = Dinamica())),
     (nombre = "B",         color = NARANJA, estilo = :dash,
      crear = _ -> AgenteCapas(horizonte = T, deliberacion = ParametrosDeliberacion(tasa_esperada = 0.5))),
     (nombre = "B+miedo",   color = NARANJA, estilo = :solid,
-     crear = _ -> AgenteCapas(horizonte = T, deliberacion = ParametrosDeliberacion(tasa_esperada = 0.5), fuente = MiedoDinamico())),
+     crear = _ -> AgenteCapas(horizonte = T, deliberacion = ParametrosDeliberacion(tasa_esperada = 0.5), fuente = Dinamica())),
 ]
 
 estilo_base() = (linewidth = 2, gridalpha = 0.15, foreground_color_axis = TINTA, guidefontcolor = TINTA,
