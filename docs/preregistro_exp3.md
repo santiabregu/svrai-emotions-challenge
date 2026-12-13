@@ -179,3 +179,23 @@ Tabla de predicciones para las sondas (traiciones toleradas / cooperaciones para
 Antes de la ejecución final se permiten ejecuciones con las semillas 1001–1003 **solo** para comprobar que el
 código no falla. No se cambiará ningún parámetro de este documento a la vista de esas ejecuciones. Si hiciera
 falta un cambio, se añadirá un addendum fechado y se marcará como post-hoc todo lo que dependa de él.
+
+## 7. Addendum posterior a la ejecución (13-dic-2026)
+
+Todo lo anterior se escribió y se subió a GitHub antes de la ejecución final, y no se cambió ningún parámetro.
+
+- **Piloto.** Las semillas 1001–1003 solo sirvieron para comprobar que el código no fallaba. Las sondas no
+  dependen de la semilla, así que el piloto ya mostró sus valores finales; coincidieron con la tabla de la
+  sección 5, calculada a mano antes de programar.
+- **Nota sobre el control desacoplado (por construcción, no es un resultado).** La cooperación de
+  *desacoplada* es idéntica a la de *completo* contra cada rival. La acción de cada ronda depende solo del par
+  (`i`, `g`) de esa ronda, y la permutación conjunta conserva todos los pares: el control juega las mismas
+  jugadas en otro orden. Por tanto, solo informa de *cuándo* se coopera (coincidencia con TfT y pagos), no de
+  *cuánto*.
+- **Diagnóstico post-hoc** (no pre-registrado). Con errores, *completo* contra sí mismo coopera mutuamente entre
+  el 83 % y el 96 % en 48 de las 50 semillas, y el 0 % en las semillas 25 y 41. En la 25 se equivocan los dos
+  jugadores en la ronda 1; en la 41, el jugador 1 en las rondas 1 y 2. En ambos casos, antes de que la
+  gratitud se haya acumulado. Cada agente reacciona como ante un rival
+  que deserta desde el principio (H13: respuesta inmediata), y los dos quedan en deserción mutua. De ahí no se
+  sale, porque perdonar exige varias C seguidas del rival, que solo pueden aparecer por errores. Se informa
+  en `resultados/exp3.md` como post-hoc.

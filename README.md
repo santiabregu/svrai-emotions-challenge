@@ -6,16 +6,20 @@ Se muestra, por construcción, que comportamientos que un observador llamaría �
 supervivencia» pueden surgir de una única variable de estado interna `m ∈ [0,1]` que **no elige acciones**:
 solo modula los parámetros de la capa deliberativa. El diseño experimental, las métricas y las hipótesis
 se fijan antes de ejecutar: [docs/preregistro.md](docs/preregistro.md) (Experimento 1) y
-[docs/preregistro_exp2.md](docs/preregistro_exp2.md) (Experimento 2).
+[docs/preregistro_exp2.md](docs/preregistro_exp2.md) (Experimento 2) y
+[docs/preregistro_exp3.md](docs/preregistro_exp3.md) (Experimento 3, subido antes de programarlo y ejecutarlo).
 
-## Estado: MVP + extensión 1
+## Estado: MVP + extensiones 1 y 2
 
 - **MVP**: un agente con tres capas en el mundo de la Práctica 2 (cuadrícula con muros, fuego, recursos que
   caducan, batería y cargador) y el Experimento 1 completo con ablación y controles.
 - **Extensión 1**: varios robots, capa social con mensajes (`request`, `propose`, `accept`, `reject`), una
   segunda variable `e ∈ [0,1]` («empatía») que modula el peso del riesgo ajeno, y el Experimento 2 con dos
   dilemas diseñados a mano (rescatar a un robot varado; un único cargador para dos).
-- **Pendiente**: extensión 2 (Dilema del Prisionero iterado) e informe.
+- **Extensión 2**: Dilema del Prisionero iterado (Práctica 5) con dos variables, `i` («ira», acumula las
+  deserciones del rival) y `g` («gratitud», acumula sus cooperaciones), que solo modulan el peso de los puntos
+  del rival en la utilidad. Experimento 3: torneo con y sin errores de ejecución, ablaciones, controles y sondas.
+- **Pendiente**: versión final del informe (`informe/`).
 
 | Capa | Fichero | Qué hace |
 |---|---|---|
@@ -31,6 +35,7 @@ Requiere Julia ≥ 1.10. El núcleo solo usa la biblioteca estándar.
 ```sh
 julia experimentos/exp1_supervivencia.jl   # tablas → resultados/exp1.md y resultados/exp1.csv (~30 s)
 julia experimentos/exp2_dilemas.jl         # tablas → resultados/exp2.md y resultados/exp2.csv (~15 s)
+julia experimentos/exp3_prisionero.jl      # tablas → resultados/exp3.md y resultados/exp3.csv (~10 s)
 julia experimentos/graficas.jl             # figuras → resultados/*.png (requiere Plots.jl)
 ```
 
@@ -44,7 +49,9 @@ src/social.jl           agente social: empatía, mensajes, ayudar y ceder el car
 src/multiagente.jl      mundo de varios robots: cargador de una plaza, varados y donaciones
 src/dilemas.jl          mapas y robots de los dos dilemas del Experimento 2
 src/estadistica.jl      intervalos de confianza por bootstrap
+src/prisionero.jl       Dilema del Prisionero: estrategias de clase y agente con ira y gratitud
 experimentos/           scripts de los experimentos y figuras
 docs/preregistro*.md    diseño, métricas e hipótesis fijadas antes de ejecutar cada experimento
 resultados/             salidas generadas
+informe/                informe del trabajo (LaTeX)
 ```
