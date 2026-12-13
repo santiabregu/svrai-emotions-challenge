@@ -54,12 +54,13 @@ function tabla_rescate(resultados)
 end
 
 function tabla_cargador(resultados)
-    lineas = ["| Configuración | Conflictos (%) | Cesiones | Superv. robot 1 (%) | Superv. robot 2 (%) | Supervivientes | Puntos | Mensajes | e media |",
-              "|---|---|---|---|---|---|---|---|---|"]
+    lineas = ["| Configuración | Conflictos (%) | Cesiones | Ayuda (%) | Superv. robot 1 (%) | Superv. robot 2 (%) | Supervivientes | Puntos | Mensajes | e media |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
     for (nombre, eps) in resultados
-        push!(lineas, @sprintf("| %s | %.0f | %s | %s | %s | %s | %s | %.0f | %.2f |", nombre,
+        push!(lineas, @sprintf("| %s | %.0f | %s | %.0f | %s | %s | %s | %s | %.0f | %.2f |", nombre,
               100 * mean(e.conflicto for e in eps),
               con_ic([e.cesiones for e in eps]),
+              100 * mean(e.donaciones > 0 for e in eps),
               con_ic(porcentaje([e.vivos[1] for e in eps])),
               con_ic(porcentaje([e.vivos[2] for e in eps])),
               con_ic([sum(e.vivos) for e in eps]),

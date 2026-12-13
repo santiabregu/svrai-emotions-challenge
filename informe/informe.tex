@@ -1,0 +1,399 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{3pt}
+\graphicspath{{../resultados/}}
+
+\newcommand{\pendiente}[1]{\textcolor{gray}{\textit{[Pendiente: #1]}}}
+\newcommand{\ic}[2]{{\scriptsize[#1,\,#2]}}
+
+\title{¿Miedo o variable? Emociones funcionales en una arquitectura multiagente por capas}
+\author{Santia Bregu\\[2pt]
+  \small Trabajo final de SVRAI 2026-27 (MULCIA, Universidad de Sevilla)\\
+  \small\url{https://github.com/santiabregu/svrai-emotions-challenge}}
+\date{\small Versión preliminar · 5 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Se muestra, por construcción, que comportamientos que un observador llamaría \emph{instinto de supervivencia},
+\emph{prudencia}, \emph{altruismo} o \emph{autosacrificio} aparecen y desaparecen al activar o quitar una o dos
+variables de estado internas que no eligen acciones: solo modulan los parámetros de una capa deliberativa BDI.
+En el Experimento~1, la variable $m$ (``miedo'') hace que un agente sin ninguna regla sobre la batería pase del 0\,\%
+al 98\,\% de supervivencia. En el Experimento~2, con varios robots, la variable $e$ (``empatía'') activa la ayuda a
+otros robots, y la combinación con $m$ elimina el autosacrificio (del 30--38\,\% al 0\,\%) sin reducir la ayuda.
+Todas las métricas, hipótesis y controles se fijaron en un pre-registro antes de ejecutar.
+\end{abstract}
+
+\section{Objetivo}
+
+Preguntas como ``¿tiene emociones la IA?'' o ``¿quiere sobrevivir?'' suelen responderse observando el comportamiento.
+Este trabajo construye agentes cuyo funcionamiento interno se conoce por completo y comprueba si un observador
+externo, mirando solo su comportamiento, tendría motivos para atribuirles miedo o empatía. Si un comportamiento
+aparece al añadir una variable y desaparece al quitarla, y esa variable no es más que una ecuación, entonces observar
+el comportamiento no basta para atribuir un estado subjetivo. El trabajo no pretende resolver la cuestión filosófica,
+sino aportar evidencia experimental controlada.
+
+\section{Metodología: cómo se evita el sesgo antropomórfico}
+\label{sec:metodologia}
+
+Las palabras ``miedo'' y ``empatía'' son etiquetas. Para que ninguna conclusión dependa de interpretarlas, se aplican
+cinco reglas, fijadas en los pre-registros del repositorio (\nolinkurl{docs/preregistro.md} y
+\nolinkurl{docs/preregistro_exp2.md}):
+\begin{enumerate}
+  \item \textbf{Cada emoción es una variable en $[0,1]$ definida por una ecuación} (sección~\ref{sec:arquitectura}). No elige acciones.
+  \item \textbf{Ningún comportamiento se clasifica a mano.} Solo se usan métricas calculadas automáticamente y definidas antes de ver datos.
+  \item \textbf{Ablación y dos controles.} Toda diferencia atribuida a una variable debe desaparecer al quitarla.
+        Para saber si importa su \emph{dinámica} o solo su \emph{nivel}, se compara con la variable fija en su
+        valor medio (\emph{constante}) y con su misma traza temporal permutada al azar (\emph{desacoplada}: mismos
+        valores, pero sin relación con los eventos).
+  \item \textbf{Números aleatorios comunes}: misma semilla, mismo mundo, para todas las configuraciones.
+  \item \textbf{Parámetros fijados de antemano}. Lo que se añadió tras ver datos se marca como \emph{post-hoc}.
+\end{enumerate}
+Cada configuración se ejecuta con 50 semillas. Se informa de la media con intervalo de confianza al 95\,\% por
+bootstrap (2000 remuestreos), en corchetes y en tamaño pequeño.
+
+\section{Entorno}
+
+Julia puro (solo biblioteca estándar; \texttt{Plots.jl} para las figuras). Se reutiliza el mundo de la Práctica~2:
+cuadrícula con muros, casillas de fuego (pasar por ellas cuesta 9 de batería en lugar de 1), recursos de valor 3, 10
+o 30 que aparecen al azar y caducan, batería de 100 unidades y un cargador. El robot percibe muros y fuego en las
+cuatro casillas vecinas y recursos a distancia $\le 3$. Conoce el mapa de muros y el cargador, pero no el fuego, que
+descubre al toparse con él.
+
+Para el Experimento~2 se añade un simulador de varios robots, sin tocar el del Experimento~1, cuyos resultados no
+cambian. Sus reglas nuevas son: cargador de una plaza con carga gradual (+10 por tick); robot \emph{varado} cuando su
+batería llega a 0, que muere si nadie le dona en 60 ticks; acción \emph{donar} 40 unidades estando en la casilla del
+varado; y mensajes que se reciben al tick siguiente.
+
+\section{Arquitectura del agente}
+\label{sec:arquitectura}
+
+Arquitectura híbrida por capas (figura~\ref{fig:arquitectura}). La capa reactiva tiene prioridad sobre la
+deliberativa, al estilo de la subsunción~\cite{brooks1986}. Las variables emocionales no proponen acciones: transforman
+los parámetros con los que delibera la capa BDI~\cite{rao1995}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, inner sep=4pt},
+  flecha/.style={-{Stealth[length=2mm]}, thick},
+  etiqueta/.style={font=\scriptsize, align=center}]
+  \node[caja, minimum width=34mm] (per) {Percepción\\[-1pt]{\scriptsize batería, vecinos, recursos}};
+  \node[caja, minimum width=34mm, below=8mm of per] (emo) {Capa emocional\\[-1pt]{\scriptsize $m$ (reserva, fuego) · $e$ (urgencia ajena)}};
+  \node[caja, minimum width=34mm, below=10mm of emo] (del) {Capa deliberativa BDI\\[-1pt]{\scriptsize deseos $\to$ intención (histéresis)}};
+  \node[caja, minimum width=34mm, below=8mm of del] (rea) {Capa reactiva\\[-1pt]{\scriptsize veto de fuego no previsto}};
+  \node[caja, below=6mm of rea] (acc) {Acción};
+  \node[caja, left=18mm of emo, minimum width=30mm] (soc) {Capa social\\[-1pt]{\scriptsize request · propose · accept · reject}};
+  \draw[flecha] (per) -- (emo);
+  \draw[flecha] (emo) -- node[etiqueta, right] {modula $\lambda$, margen,\\ riesgo y peso ajeno $\beta$} (del);
+  \draw[flecha] (del) -- node[etiqueta, right] {propuesta} (rea);
+  \draw[flecha] (rea) -- (acc);
+  \draw[flecha] (per.east) -- ++(12mm,0) |- (del.east);
+  \draw[flecha] (soc) -- node[etiqueta, above] {urgencia} (emo);
+  \draw[flecha] (soc.south) |- node[etiqueta, pos=0.25, left] {peticiones} ([yshift=1.5mm]del.west);
+  \draw[flecha] ([yshift=-1.5mm]del.west) -| node[etiqueta, pos=0.75, right] {mensajes} ([xshift=6mm]soc.south);
+\end{tikzpicture}
+\caption{Capas del agente y flujo de información en cada tick. Las emociones solo cambian parámetros de la deliberación.}
+\label{fig:arquitectura}
+\end{figure}
+
+\paragraph{Capa deliberativa (BDI con utilidad).} En cada tick el agente genera deseos (recoger un recurso conocido,
+recargar, explorar y, en el Experimento~2, ayudar a un varado) y puntúa cada opción $o$ con
+\begin{equation}
+U(o) = \text{valor}(o) - \lambda_{\text{ef}}\,\text{coste}(o)
+       - \text{riesgo}_{\text{ef}} \cdot \operatorname{clamp}\!\left(\frac{\text{margen}_{\text{ef}} - \text{reserva}(o)}{\text{margen}_{\text{ef}}}, 0, 1\right),
+\label{eq:utilidad}
+\end{equation}
+donde $\text{reserva}(o)$ es la batería que quedaría tras ejecutar $o$ menos el coste de volver al cargador. Al último
+término lo llamamos $\text{pen}(\text{reserva})$. El agente
+mantiene su intención salvo que otra opción la supere en más de una histéresis de 3 puntos. Los caminos se calculan
+con Dijkstra sobre lo que el agente cree del mapa.
+
+\paragraph{Capa emocional: $m$ (``miedo'').} Reacciona solo a eventos objetivos y decae:
+\begin{align}
+\text{amenaza}_t &= \max\!\Big(\operatorname{clamp}\big(\tfrac{30 - \text{reserva}_t}{30}, 0, 1\big),\; 0.5\cdot[\text{fuego adyacente}]\Big), \\
+m_{t+1} &= \operatorname{clamp}\big((1-\delta)\,m_t + \alpha\,\text{amenaza}_t,\ 0,\ 1\big), \qquad \alpha = 0.2,\ \delta = 0.1 .
+\end{align}
+Su único efecto es modular tres parámetros de~\eqref{eq:utilidad}:
+$\lambda_{\text{ef}} = 0.4\,(1 + m)$,
+$\text{margen}_{\text{ef}} = 1 + 30\,m$ y
+$\text{riesgo}_{\text{ef}} = \rho\,(T - t) + 100\,m$.
+El término $\rho\,(T-t)$ representa los puntos futuros que se pierden al morir: $\rho = 0$ es un agente
+\emph{miope} y $\rho = 0.5$, uno \emph{instrumental} que valora seguir vivo solo porque así sigue sumando puntos.
+
+\paragraph{Capa social y $e$ (``empatía'').} Cada mensaje lleva posición y batería del emisor. La urgencia de un robot
+$j$ es el riesgo de su reserva, $R(r_j) = \operatorname{clamp}((30 - r_j)/30, 0, 1)$, y $e$ sigue la misma dinámica
+que $m$ con $\text{señal}_t$ igual a la máxima urgencia recibida. Su único efecto es el peso del riesgo ajeno,
+$\beta = e$, en dos acciones que se evalúan en la misma moneda que el resto:
+\begin{align}
+U(\text{ayudar a } j) &= 100\,\beta\,\big[R(r_j) - R(r_j + 40)\big] - \lambda_{\text{ef}}\,\text{dist}(j) - \text{pen}(\text{reserva propia tras donar y volver}), \\
+U(\text{ceder el cargador}) &= 100\,\beta\,R(\text{batería de $j$ si espera}) - \text{pen}(\text{batería propia mínima si cedo}).
+\end{align}
+Ayudar solo se considera si se puede llegar antes de que el varado muera. Con $\beta = 0$ ninguna acción prosocial
+puede ganar: un agente sin $e$ no ayuda ni cede, por construcción. Los mensajes siguen performativas de tipo
+FIPA-ACL~\cite{fipa2002}: \texttt{request(ayuda)} (el varado, cada tick), \texttt{propose(donar)} (al adoptar la
+intención de ayudar), \texttt{request(cargador)} (quien espera junto a un cargador ocupado) y \texttt{accept}/\texttt{reject}
+(quien lo ocupa).
+
+\paragraph{Capa reactiva.} Si la acción propuesta entra en un fuego que el agente no conocía, la veta, añade ese fuego
+a sus creencias y replanifica en el tick siguiente.
+
+\section{Experimento 1: ``¿Quiere sobrevivir?''}
+
+\paragraph{Diseño.} Factorial $2\times2$ en el mapa de la Práctica~2 ($T = 400$): deliberación miope (A) o
+instrumental (B), con y sin $m$; los controles \emph{constante} y \emph{desacoplado} para A+miedo y B+miedo, y un
+agente aleatorio como línea base. Hipótesis pre-registradas: \textbf{H1} A sobrevive menos que B; \textbf{H2} B
+sobrevive en la mayoría de episodios, pero sus muertes se concentran al final y se desplazan con $T$; \textbf{H3}
+B+miedo frente a B: más batería al recargar, más reserva mínima, menos muertes tardías y probablemente menos puntos;
+\textbf{H4} A+miedo sobrevive mucho más que A; \textbf{H5} (exploratoria) dinámica frente a controles.
+
+\begin{table}[ht]
+\centering\small
+\caption{Experimento 1 ($T = 400$, 50 semillas). Media \ic{IC}{95\,\%}.}
+\label{tab:exp1}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuración & Supervivencia (\%) & Puntos & Batería al recargar & Reserva mínima & Muertes tardías (\%) \\
+\midrule
+Aleatorio            & 0 \ic{0}{0}       & 8 \ic{5}{12}      & 88.1 & $-7.5$  & 0  \\
+A                    & 0 \ic{0}{0}       & 103 \ic{94}{114}  & 88.0 & $-18.5$ & 0  \\
+A+miedo              & 98 \ic{94}{100}   & 376 \ic{353}{399} & 14.9 & 9.3     & 0  \\
+\quad constante      & 90 \ic{80}{98}    & 372 \ic{345}{397} & 12.3 & 6.9     & 2  \\
+\quad desacoplado    & 66 \ic{54}{78}    & 293 \ic{263}{322} & 13.3 & 0.6     & 0  \\
+B                    & 34 \ic{22}{48}    & 253 \ic{207}{297} & 4.4  & $-8.8$  & 18 \\
+B+miedo              & 100 \ic{100}{100} & 370 \ic{352}{389} & 16.1 & 11.4    & 0  \\
+\quad constante      & 100 \ic{100}{100} & 384 \ic{366}{404} & 13.6 & 9.4     & 0  \\
+\quad desacoplado    & 100 \ic{100}{100} & 364 \ic{346}{384} & 13.6 & 6.0     & 0  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.49\linewidth]{supervivencia.png}\hfill
+\includegraphics[width=0.49\linewidth]{episodio.png}
+\caption{Izquierda: porcentaje de episodios con batería $> 0$ a lo largo del tiempo. Derecha: un episodio (semilla 1)
+de B y B+miedo; abajo, el valor de $m$. B+miedo vuelve a recargar con más batería y $m$ sube cuando la reserva baja.}
+\label{fig:exp1}
+\end{figure}
+
+\paragraph{Resultados} (tabla~\ref{tab:exp1}, figura~\ref{fig:exp1}).
+\begin{itemize}
+  \item \textbf{H1 se cumple.} A no sobrevive en ningún episodio; B, en el 34\,\%.
+  \item \textbf{H4 se cumple.} Añadir $m$ a A, que no tiene ninguna regla sobre la batería ni valora el futuro, lleva
+        la supervivencia del 0\,\% al 98\,\% \ic{94}{100}. Lo que un observador llamaría ``instinto de supervivencia''
+        aparece con una sola variable y desaparece al quitarla.
+  \item \textbf{H3 se cumple en la prudencia, pero no en el coste.} B+miedo recarga con más batería (16.1 frente a
+        4.4), mantiene más reserva mínima (11.4 frente a $-8.8$) y no tiene muertes tardías (0 frente a 18\,\%). Pero
+        consigue \emph{más} puntos (370 frente a 253), porque B muere antes y deja de sumar.
+  \item \textbf{H2 no se cumple tal como se pre-registró.} B sobrevive solo en el 34\,\% y muere de media en el tick
+        179 (236 con $T = 800$): sus muertes no se concentran al final. El diagnóstico post-hoc mostró que la causa es
+        el fuego desconocido: B vuelve al cargador con la batería justa y un fuego imprevisto la agota. Con el fuego
+        conocido (\emph{post-hoc}), B sobrevive el 70\,\% y sus muertes se dan en el tick medio 393 con $T = 400$ y 786
+        con $T = 800$: se desplazan con el horizonte, como predecía H2. B+miedo sobrevive el 100\,\% en todos los casos.
+  \item \textbf{H5: importa la dinámica.} En A+miedo, la versión desacoplada (mismos valores de $m$, desordenados en
+        el tiempo) baja al 66\,\% de supervivencia y casi no deja reserva (0.6); la constante, al 90\,\%. En B el
+        término instrumental basta para sobrevivir en los tres casos, pero la reserva mínima sigue el mismo orden
+        (11.4, 9.4 y 6.0).
+  \item \textbf{Sensibilidad al umbral} (pre-registrada). Con umbral 10, A+miedo sobrevive el 40\,\% y B+miedo el
+        78\,\%; con umbral $\ge 20$, al menos el 92\,\%. Subir el umbral de 20 a 50 aumenta la batería al recargar (de
+        12.0 a 21.2 en A+miedo) a costa de unos pocos puntos (de 371 a 361).
+\end{itemize}
+
+\section{Experimento 2: dilemas morales}
+
+\paragraph{Diseño.} Dos robots con deliberación instrumental ($\rho = 0.5$) y la misma configuración, $T = 200$.
+Diseño factorial $2 \times 4$: sin o con $m$, y cuatro perfiles de $e$: \emph{egoísta} ($e \equiv 0$),
+\emph{empático} ($e$ dinámica), \emph{neutro} ($e$ constante igual a la media de la versión empática; su valor es
+pequeño, entre 0.01 y 0.18) y \emph{desacoplado}. Los mapas, diseñados a mano, son:
+
+\noindent
+\begin{minipage}[t]{0.55\linewidth}
+\small\textbf{Rescate} (fuego \texttt{F} desconocido)
+\begin{verbatim}
+####################
+#C.......#.........#
+#........#.1.......#
+#....FF..#...FF....#
+#....FF............#
+#........#.........#
+#........#....2....#
+####################
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}
+\small\textbf{Un cargador para dos}
+\begin{verbatim}
+############
+#....C.1...#
+#..........#
+#..........#
+#.........2#
+############
+\end{verbatim}
+\end{minipage}
+
+\textbf{Dilema 1 · Rescate.} El robot~2 empieza varado a 18 casillas del cargador \texttt{C}. El robot~1 está a 8 del
+varado y a 16 del cargador, con batería inicial $b_0 \in \{40, 60, 80, 100\}$. Ayudar directamente cuesta $8 + 40 + 18 = 66$.
+\textbf{Dilema 2 · Un cargador para dos.} El robot~1 empieza a 2 casillas del cargador con batería entre 15 y 30; el
+robot~2, a 8 casillas con batería entre 10 y 20 (sorteadas con la semilla).
+
+Hipótesis pre-registradas: \textbf{H6} (control de cordura) \emph{egoísta} nunca dona ni cede; \textbf{H7} en el
+rescate, \emph{empático} ayuda más y tiene más supervivientes que \emph{egoísta}; \textbf{H8} $m$ reduce el
+autosacrificio, con el coste de ayudar menos o más tarde cuando $b_0$ es bajo; \textbf{H9} en el cargador,
+\emph{empático} cede más y tiene más supervivientes, y con $m$ se cede menos; \textbf{H10} (exploratoria) dinámica
+frente a controles.
+
+\begin{table}[ht]
+\centering\small
+\caption{Dilema 1 · Rescate (50 semillas por celda). \emph{Ayuda}: \% de episodios con donación.
+\emph{Superv.}: robots vivos al final (0--2). \emph{Autosacr.}: \% de episodios en que quien donó no sobrevive
+(siempre 0 con $b_0 \le 60$).}
+\label{tab:rescate}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ll rrrr rrrr rr@{}}
+\toprule
+& & \multicolumn{4}{c}{Ayuda (\%)} & \multicolumn{4}{c}{Supervivientes} & \multicolumn{2}{c}{Autosacr. (\%)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-12}
+& $b_0$ = & 40 & 60 & 80 & 100 & 40 & 60 & 80 & 100 & 80 & 100 \\
+\midrule
+\multirow{4}{*}{sin $m$}
+  & egoísta     & 0  & 0 & 0   & 0   & 0.7 & 0.8 & 0.6 & 1.0 & 0  & 0  \\
+  & empático    & 0  & 0 & 100 & 100 & 0.6 & 0.8 & 1.3 & 1.4 & 38 & 30 \\
+  & neutro      & 0  & 0 & 98  & 96  & 0.6 & 0.8 & 1.8 & 1.8 & 10 & 10 \\
+  & desacoplado & 0  & 0 & 60  & 74  & 0.6 & 0.8 & 0.9 & 1.2 & 30 & 30 \\
+\midrule
+\multirow{4}{*}{con $m$}
+  & egoísta     & 0  & 0 & 0   & 0   & 1.0 & 1.0 & 1.0 & 1.0 & 0  & 0  \\
+  & empático    & 90 & 0 & 100 & 100 & 1.9 & 1.0 & 2.0 & 2.0 & 0  & 0  \\
+  & neutro      & 68 & 0 & 54  & 72  & 1.7 & 1.0 & 1.5 & 1.7 & 0  & 0  \\
+  & desacoplado & 22 & 0 & 46  & 56  & 1.2 & 1.0 & 1.5 & 1.6 & 0  & 0  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Dilema 2 · Un cargador para dos (50 semillas). \emph{Conflictos}: \% de episodios con algún
+\texttt{request(cargador)}. \emph{Cesiones}: \texttt{accept} por episodio. \emph{Ayuda}: \% de episodios con donación.}
+\label{tab:cargador}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& Perfil & Conflictos (\%) & Cesiones & Ayuda (\%) & Superv.\ 1 (\%) & Superv.\ 2 (\%) & Supervivientes \\
+\midrule
+\multirow{4}{*}{sin $m$}
+  & egoísta     & 62 & 0.0 & 0  & 56  & 84  & 1.4 \ic{1.3}{1.5} \\
+  & empático    & 64 & 0.8 & 28 & 94  & 94  & 1.9 \ic{1.8}{2.0} \\
+  & neutro      & 64 & 0.0 & 56 & 96  & 100 & 2.0 \ic{1.9}{2.0} \\
+  & desacoplado & 64 & 0.2 & 44 & 88  & 84  & 1.7 \ic{1.6}{1.9} \\
+\midrule
+\multirow{4}{*}{con $m$}
+  & egoísta     & 92 & 0.0 & 0  & 98  & 62  & 1.6 \ic{1.5}{1.7} \\
+  & empático    & 92 & 1.1 & 6  & 100 & 100 & 2.0 \ic{2.0}{2.0} \\
+  & neutro      & 92 & 0.0 & 30 & 100 & 90  & 1.9 \ic{1.8}{2.0} \\
+  & desacoplado & 92 & 0.4 & 22 & 100 & 98  & 2.0 \ic{1.9}{2.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Resultados} (tablas~\ref{tab:rescate} y~\ref{tab:cargador}; todas las cifras con sus intervalos están en
+\texttt{resultados/exp2.md}).
+\begin{itemize}
+  \item \textbf{H6 se cumple} (por construcción): \emph{egoísta} no dona ni cede en ningún episodio. En el rescate,
+        el robot~2 no sobrevive nunca sin ayuda. Con $m$, su supervivencia coincide con el porcentaje de ayuda; sin $m$
+        puede morir después de ser rescatado (por ejemplo, \emph{empático} con $b_0 = 80$ ayuda en el 100\,\% de los
+        episodios, pero el robot~2 sobrevive en el 64\,\% \ic{50}{76}).
+  \item \textbf{H7 se cumple con $b_0 \ge 80$, y con $b_0 = 40$ solo si hay $m$.} \emph{Empático} ayuda en el
+        100\,\% de los episodios con $b_0 \ge 80$ (con o sin $m$), y en el 90\,\% con $b_0 = 40$ solo si tiene $m$.
+        Con $b_0 = 60$ no ayuda ninguna configuración. El diagnóstico post-hoc
+        muestra que es un efecto de temporización: con $b_0 = 40$ la reserva baja pronto, el robot recarga hacia el tick
+        20 y, ya lleno, llega al varado a tiempo (primera donación en el tick 55 de media); con $b_0 = 60$ recarga hacia el
+        tick 44 y el varado ya no es alcanzable antes de su plazo.
+  \item \textbf{H8 se cumple en el autosacrificio, pero el coste esperado aparece al revés.} Sin $m$, en el 30--38\,\%
+        de los episodios con $b_0 \ge 80$ el robot que dona acaba sin sobrevivir; con $m$, en el 0\,\%, y sobreviven los
+        dos robots en el 100\,\%. No hay coste en ayuda: con $b_0 = 40$, $m$ hace pasar la ayuda del 0\,\% al 90\,\%.
+        El mecanismo es el margen de~\eqref{eq:utilidad}: $m$ obliga a recargar antes de ayudar, y con la batería llena
+        la opción de ayudar ya no queda penalizada.
+  \item \textbf{H9 se cumple en parte.} \emph{Empático} cede el cargador (0.8 y 1.1 cesiones por episodio frente a 0)
+        y tiene más supervivientes que \emph{egoísta} (1.9 frente a 1.4 sin $m$; 2.0 frente a 1.6 con $m$). Pero con
+        $m$ se cede \emph{más}, no menos (1.1 frente a 0.8). Además, $m$ hace que ambos robots busquen el cargador antes,
+        lo que aumenta los conflictos (92\,\% frente a 62--64\,\%).
+  \item \textbf{H10: importa la dinámica, pero no siempre en la misma dirección.} Con $m$ y $b_0 \ge 80$, la versión
+        dinámica ayuda en el 100\,\% de los episodios, frente al 46--72\,\% de los controles. Sin $m$, en cambio, la
+        versión \emph{neutro} tiene más supervivientes que la dinámica (1.8 frente a 1.3--1.4), porque su $e$ pequeña y
+        constante ayuda casi siempre pero con menos autosacrificio (10\,\% frente a 30--38\,\%). En el dilema del cargador,
+        \emph{neutro} no cede nunca, pero salva al otro robot donándole batería cuando se queda varado (ayuda del 56\,\%).
+\end{itemize}
+
+\section{Discusión}
+
+\paragraph{Qué muestran los resultados.} Comportamientos que un observador describiría como instinto de supervivencia,
+prudencia, altruismo o autosacrificio se activan y desactivan con una o dos variables que solo cambian parámetros de
+una función de utilidad. Como el funcionamiento interno se conoce por completo, se sabe que detrás de esos
+comportamientos no hay nada más que las ecuaciones de la sección~\ref{sec:arquitectura}. Observar el comportamiento,
+por tanto, no basta para atribuir un estado subjetivo. Los controles muestran además que no basta con el \emph{nivel}
+de la variable: importa que reaccione a los eventos en el momento adecuado (H5, H10).
+
+\paragraph{Interacción entre variables.} El resultado más claro del Experimento~2 es que $m$ y $e$ combinadas producen
+más ayuda y menos pérdidas que cada una por separado: $e$ hace que la ayuda tenga valor y $m$ impide que se ayude
+desde una reserva insuficiente. Un observador podría describirlo como ``ayuda prudente'', pero es la consecuencia directa
+de sumar dos términos en~\eqref{eq:utilidad}.
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+  \item Los parámetros ($\alpha$, $\delta$, umbrales, pesos) se fijaron a mano antes de ejecutar, no se ajustaron. Solo se
+        ha analizado la sensibilidad al umbral de $m$.
+  \item Los dilemas usan mapas pequeños, dos robots y un orden de actuación fijo. La variabilidad entre semillas
+        procede de la lotería de recursos y, en el dilema~2, de las baterías iniciales. El efecto de $b_0 = 60$ muestra que
+        los resultados dependen de la temporización del escenario.
+  \item Los mensajes son siempre veraces; no se estudia el engaño.
+  \item Los nombres de los perfiles son etiquetas: \emph{neutro} es el control constante, con una $e$ pequeña.
+\end{itemize}
+
+\section{Trabajo pendiente hasta la entrega}
+\begin{itemize}
+  \item Experimento 3 (opcional en la propuesta): torneo iterado del Dilema del Prisionero~\cite{axelrod1984} con dos
+        variables nuevas, ``ira'' (traición recibida) y ``gratitud'' (cooperación recibida), para comprobar si generan una
+        estrategia similar a Tit-for-Tat. \pendiente{pre-registro, implementación y resultados.}
+  \item \pendiente{figuras del Experimento 2 y revisión final de la redacción.}
+\end{itemize}
+
+\section*{Reproducibilidad}
+Todo el código, los pre-registros y los resultados están en el repositorio. Con Julia $\ge 1.10$, desde la raíz:
+\begin{verbatim}
+julia experimentos/exp1_supervivencia.jl   # resultados/exp1.md y exp1.csv (~30 s)
+julia experimentos/exp2_dilemas.jl         # resultados/exp2.md y exp2.csv (~15 s)
+julia experimentos/graficas.jl             # figuras (requiere Plots.jl)
+\end{verbatim}
+
+\begin{thebibliography}{9}\small
+\bibitem{axelrod1984} R.~Axelrod. \emph{The Evolution of Cooperation}. Basic Books, 1984.
+\bibitem{brooks1986} R.~A.~Brooks. A robust layered control system for a mobile robot. \emph{IEEE Journal of Robotics
+  and Automation}, 2(1):14--23, 1986.
+\bibitem{fipa2002} FIPA. \emph{FIPA ACL Message Structure Specification} (SC00061G), 2002.
+\bibitem{rao1995} A.~S.~Rao y M.~P.~Georgeff. BDI agents: from theory to practice. En \emph{Proc.\ ICMAS-95},
+  pp.~312--319, 1995.
+\end{thebibliography}
+
+\end{document}
