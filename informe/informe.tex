@@ -27,7 +27,7 @@
 \author{Santia Bregu\\[2pt]
   \small Trabajo final de SVRAI 2026-27 (MULCIA, Universidad de Sevilla)\\
   \small\url{https://github.com/santiabregu/svrai-emotions-challenge}}
-\date{\small Versión preliminar · 5 de diciembre de 2026}
+\date{\small Versión preliminar · 15 de diciembre de 2026}
 
 \begin{document}
 \maketitle
@@ -35,11 +35,15 @@
 \begin{abstract}
 \noindent
 Se muestra, por construcción, que comportamientos que un observador llamaría \emph{instinto de supervivencia},
-\emph{prudencia}, \emph{altruismo} o \emph{autosacrificio} aparecen y desaparecen al activar o quitar una o dos
+\emph{prudencia}, \emph{altruismo}, \emph{autosacrificio} o \emph{rencor} aparecen y desaparecen al activar o quitar una o dos
 variables de estado internas que no eligen acciones: solo modulan los parámetros de una capa deliberativa BDI.
 En el Experimento~1, la variable $m$ (``miedo'') hace que un agente sin ninguna regla sobre la batería pase del 0\,\%
 al 98\,\% de supervivencia. En el Experimento~2, con varios robots, la variable $e$ (``empatía'') activa la ayuda a
 otros robots, y la combinación con $m$ elimina el autosacrificio (del 30--38\,\% al 0\,\%) sin reducir la ayuda.
+En el Experimento~3, en el Dilema del Prisionero iterado, dos variables que solo acumulan las acciones del rival,
+$i$ (``ira'') y $g$ (``gratitud''), producen una reciprocidad parecida a Tit-for-Tat, pero que solo responde tras
+cinco deserciones seguidas. Por eso, con un 5\,\% de errores, mantiene la cooperación mutua contra sí misma en el
+87\,\% de las rondas, frente al 34\,\% de Tit-for-Tat.
 Todas las métricas, hipótesis y controles se fijaron en un pre-registro antes de ejecutar.
 \end{abstract}
 
@@ -57,7 +61,7 @@ sino aportar evidencia experimental controlada.
 
 Las palabras ``miedo'' y ``empatía'' son etiquetas. Para que ninguna conclusión dependa de interpretarlas, se aplican
 cinco reglas, fijadas en los pre-registros del repositorio (\nolinkurl{docs/preregistro.md} y
-\nolinkurl{docs/preregistro_exp2.md}):
+\nolinkurl{docs/preregistro_exp2.md} y \nolinkurl{docs/preregistro_exp3.md}):
 \begin{enumerate}
   \item \textbf{Cada emoción es una variable en $[0,1]$ definida por una ecuación} (sección~\ref{sec:arquitectura}). No elige acciones.
   \item \textbf{Ningún comportamiento se clasifica a mano.} Solo se usan métricas calculadas automáticamente y definidas antes de ver datos.
@@ -98,16 +102,16 @@ los parámetros con los que delibera la capa BDI~\cite{rao1995}.
   flecha/.style={-{Stealth[length=2mm]}, thick},
   etiqueta/.style={font=\scriptsize, align=center}]
   \node[caja, minimum width=34mm] (per) {Percepción\\[-1pt]{\scriptsize batería, vecinos, recursos}};
-  \node[caja, minimum width=34mm, below=8mm of per] (emo) {Capa emocional\\[-1pt]{\scriptsize $m$ (reserva, fuego) · $e$ (urgencia ajena)}};
+  \node[caja, minimum width=34mm, below=8mm of per] (emo) {Capa emocional\\[-1pt]{\scriptsize $m$ (reserva, fuego) · $e$ (urgencia ajena)}\\[-2pt]{\scriptsize $i$, $g$ (acción del rival)}};
   \node[caja, minimum width=34mm, below=10mm of emo] (del) {Capa deliberativa BDI\\[-1pt]{\scriptsize deseos $\to$ intención (histéresis)}};
   \node[caja, minimum width=34mm, below=8mm of del] (rea) {Capa reactiva\\[-1pt]{\scriptsize veto de fuego no previsto}};
   \node[caja, below=6mm of rea] (acc) {Acción};
   \node[caja, left=18mm of emo, minimum width=30mm] (soc) {Capa social\\[-1pt]{\scriptsize request · propose · accept · reject}};
   \draw[flecha] (per) -- (emo);
-  \draw[flecha] (emo) -- node[etiqueta, right] {modula $\lambda$, margen,\\ riesgo y peso ajeno $\beta$} (del);
+  \draw[flecha] (emo) -- node[etiqueta, right] {modula $\lambda$, margen, riesgo,\\ peso ajeno $\beta$ y peso $w$} (del);
   \draw[flecha] (del) -- node[etiqueta, right] {propuesta} (rea);
   \draw[flecha] (rea) -- (acc);
-  \draw[flecha] (per.east) -- ++(12mm,0) |- (del.east);
+  \draw[flecha] (per.east) -- ++(24mm,0) |- (del.east);
   \draw[flecha] (soc) -- node[etiqueta, above] {urgencia} (emo);
   \draw[flecha] (soc.south) |- node[etiqueta, pos=0.25, left] {peticiones} ([yshift=1.5mm]del.west);
   \draw[flecha] ([yshift=-1.5mm]del.west) -| node[etiqueta, pos=0.75, right] {mensajes} ([xshift=6mm]soc.south);
@@ -317,8 +321,18 @@ frente a controles.
 \end{tabular}
 \end{table}
 
-\paragraph{Resultados} (tablas~\ref{tab:rescate} y~\ref{tab:cargador}; todas las cifras con sus intervalos están en
-\texttt{resultados/exp2.md}).
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\linewidth]{exp2_rescate.png}
+\caption{Dilema 1 · Rescate: desenlace de cada episodio (50 por barra), clasificado automáticamente a partir de
+\texttt{resultados/exp2.csv}. Con $b_0 = 40$, solo ayudan los perfiles con $m$; con $b_0 = 80$, sin $m$ una parte de
+las ayudas acaba con el robot que ayuda sin sobrevivir, y con $m$ no ocurre nunca. Con $b_0 = 60$ ninguna
+configuración ayuda, y $b_0 = 100$ se parece a $b_0 = 80$ (tabla~\ref{tab:rescate}).}
+\label{fig:rescate}
+\end{figure}
+
+\paragraph{Resultados} (tablas~\ref{tab:rescate} y~\ref{tab:cargador}, figura~\ref{fig:rescate}; todas las cifras
+con sus intervalos están en \texttt{resultados/exp2.md}).
 \begin{itemize}
   \item \textbf{H6 se cumple} (por construcción): \emph{egoísta} no dona ni cede en ningún episodio. En el rescate,
         el robot~2 no sobrevive nunca sin ayuda. Con $m$, su supervivencia coincide con el porcentaje de ayuda; sin $m$
@@ -346,14 +360,133 @@ frente a controles.
         \emph{neutro} no cede nunca, pero salva al otro robot donándole batería cuando se queda varado (ayuda del 56\,\%).
 \end{itemize}
 
+\section{Experimento 3: Dilema del Prisionero iterado}
+
+\paragraph{Juego.} Dilema del Prisionero iterado de la Práctica~5, reimplementado sin \texttt{Agents.jl}: 100 rondas,
+acciones C (cooperar) y D (desertar) y pagos $(C,C) = 3$, $(C,D) = 0$, $(D,C) = 5$, $(D,D) = 1$ para quien elige la
+primera acción. En la condición \emph{con errores}, cada acción se ejecuta al revés con probabilidad $\varepsilon = 0.05$,
+y los jugadores solo ven las acciones ejecutadas. Aquí no hay mundo físico: la capa reactiva no interviene y la capa
+social se reduce a observar la acción del rival. La pregunta pre-registrada (\nolinkurl{docs/preregistro_exp3.md},
+subido a GitHub antes de programar y ejecutar el experimento) es si dos variables que solo acumulan lo que hace el
+rival bastan para que aparezca una estrategia parecida a Tit-for-Tat (TfT)~\cite{axelrod1984}, y en qué se diferencia.
+
+\paragraph{Agente.} La capa deliberativa valora cada acción por sus puntos esperados más un peso $w$ por los puntos
+esperados del rival, suponiendo siempre que el rival coopera con probabilidad $1/2$:
+\begin{equation}
+U(C) = 1.5 + 4w, \qquad U(D) = 3 + 0.5w \qquad\Longrightarrow\qquad \text{elige C si } w \ge 3/7 \approx 0.43 .
+\label{eq:pd}
+\end{equation}
+La probabilidad es fija a propósito: si el agente aprendiera a predecir al rival, esa predicción podría producir
+reciprocidad por sí sola y la ablación no la separaría del efecto de las variables. Las dos variables nuevas,
+$i$ (``ira'') y $g$ (``gratitud''), usan la misma ecuación y los mismos parámetros que $m$ y $e$ ($\alpha = 0.2$,
+$\delta = 0.1$): tras cada ronda, $i$ recibe la señal $[\text{el rival jugó D}]$ y $g$, la señal
+$[\text{el rival jugó C}]$. Su único efecto es mover el peso del rival:
+\begin{equation}
+w = w_0 + g - i, \qquad w_0 = 0.5 \qquad\Longrightarrow\qquad \text{elige C si } g - i \ge 3/7 - 0.5 \approx -0.071 .
+\end{equation}
+Por ejemplo, tras una larga cooperación del rival ($g = 1$, $i = 0$) seguida de $n$ deserciones,
+$g - i = 3 \cdot 0.9^n - 2$, que pasa por debajo de $-0.071$ a partir de $n = 5$. Esta predicción se calculó a mano
+antes de programar.
+
+\paragraph{Diseño.} Seis configuraciones del agente: \emph{completo} ($i$ y $g$ dinámicas), \emph{solo ira}
+($g \equiv 0$), \emph{solo gratitud} ($i \equiv 0$), \emph{sin emociones} ($w \equiv 0.5$) y los controles
+\emph{constante} (cada variable fija en su media en \emph{completo}) y \emph{desacoplada} (las trazas de
+\emph{completo}, permutadas en el tiempo con la misma permutación para $i$ y $g$). Se comparan con las seis estrategias
+de la Práctica~5: Siempre-C, Siempre-D, TfT, TfTT (deserta solo si el rival desertó en las dos últimas rondas),
+Rencorosa (deserta para siempre tras la primera D del rival) y Aleatoria. En el torneo, cada jugador se enfrenta a las
+seis estrategias y a una copia de sí mismo, con 50 semillas, con y sin errores. Además, unas \emph{sondas} sin errores
+miden cuántas D seguidas hacen falta para que un jugador responda y cuántas C hacen falta después para que vuelva a
+cooperar. La sonda coopera en las rondas 1--20, deserta $k$ rondas y vuelve a cooperar, con $k \in \{1,2,3,5,10\}$.
+La \emph{coincidencia con TfT} es el porcentaje de rondas en que la acción elegida es la que elegiría TfT ante la
+misma historia.
+
+Hipótesis pre-registradas: \textbf{H11} (cordura) \emph{sin emociones} y \emph{solo gratitud} cooperan siempre,
+y \emph{constante} juega como Siempre-C; \textbf{H12} sin errores, \emph{completo} coopera con quien coopera y deserta
+contra Siempre-D desde la ronda~2, y sin $i$ esa respuesta desaparece; \textbf{H13} \emph{completo} no es TfT exacto:
+en las sondas responde tras 5 D, no tras 1; \textbf{H14} \emph{solo ira} se parece a Rencorosa; \textbf{H15} con
+errores, \emph{completo} contra sí mismo coopera más y gana más que TfT contra TfT; \textbf{H16} (exploratoria)
+\emph{desacoplada} coincide menos con TfT que \emph{completo}, y se informa del puesto en el torneo y del efecto de $w_0$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Experimento 3 (100 rondas, 50 semillas). \emph{Pago}: puntos por ronda, media sobre los 7 rivales del
+torneo. \emph{Coinc.}: coincidencia (\%) con TfT y con Rencorosa. \emph{Mutua}: \% de rondas con C de los dos jugadores
+contra una copia de sí mismo. \emph{Sonda}: D seguidas antes de responder / C antes de volver a cooperar, con $k = 10$
+(--: no responde; $\infty$: no vuelve a cooperar).}
+\label{tab:exp3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rrrr rr c@{}}
+\toprule
+& \multicolumn{4}{c}{Sin errores} & \multicolumn{2}{c}{Con errores ($\varepsilon = 0.05$)} & \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Configuración & Pago & Coop.\ (\%) & Coinc.\ TfT & Coinc.\ Renc. & Pago & Mutua (\%) & Sonda \\
+\midrule
+completo                    & 2.58 \ic{2.58}{2.59} & 80.4 & 96.5 & 91.6 & 2.32 \ic{2.30}{2.34} & 86.9 \ic{81}{91} & 5 / 3 \\
+solo ira                    & 2.71 & 71.9 & 93.0 & 100.0 & 1.95 & 9.1 \ic{7}{11}  & 1 / 26 \\
+solo gratitud$^{a}$         & 2.36 & 100.0 & 78.9 & 71.9 & 2.03 & 90.5 \ic{90}{91} & -- \\
+desacoplada                 & 2.58 & 80.4 & 92.7 & 91.0 & 2.25 & 86.9 & -- \\
+completo, $w_0 = 0.3$       & 1.83 & 34.7 & 95.4 & 93.1 & 1.95 & 3.7  & 4 / 4 \\
+completo, $w_0 = 0.7$       & 2.54 & 83.6 & 94.9 & 88.3 & 2.30 & 90.5 & 6 / 2 \\
+\midrule
+TfT                         & 2.61 & 78.9 & 100.0 & 93.0 & 2.19 & 33.5 \ic{29}{38} & 1 / 1 \\
+TfTT                        & 2.55 & 82.7 & 96.2 & 89.3 & 2.29 \ic{2.28}{2.30} & 90.0 & 2 / 1 \\
+Rencorosa                   & 2.71 & 71.9 & 93.0 & 100.0 & 2.05 & 9.1 & 1 / $\infty$ \\
+Siempre-D                   & 1.88 & 0.0 & 77.1 & 84.1 & 2.00 & 0.2 & \\
+Aleatoria                   & 2.15 & 49.3 & 50.0 & 50.7 & 2.16 & 25.1 & \\
+\bottomrule
+\multicolumn{8}{@{}l}{\scriptsize $^{a}$ \emph{Sin emociones}, \emph{constante} y Siempre-C dan exactamente las mismas cifras: los cuatro cooperan en todas las rondas.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.49\linewidth]{exp3_sonda.png}\hfill
+\includegraphics[width=0.49\linewidth]{exp3_errores.png}
+\caption{Izquierda: sonda con $k = 10$. Arriba, el valor de $g - i$ con el que decide \emph{completo} en cada ronda;
+debajo, las acciones elegidas. TfT responde a la primera D y \emph{completo}, a la quinta, cuando $g - i$ cruza el
+umbral. Derecha: cooperación mutua contra una copia de sí mismo con un 5\,\% de errores; un punto por semilla y la
+media como línea.}
+\label{fig:exp3}
+\end{figure}
+
+\paragraph{Resultados} (tabla~\ref{tab:exp3}, figura~\ref{fig:exp3}; todas las cifras en \texttt{resultados/exp3.md}).
+\begin{itemize}
+  \item \textbf{H11 se cumple} (por construcción). \emph{Sin emociones}, \emph{solo gratitud} y \emph{constante}
+        cooperan en el 100\,\% de las rondas y obtienen 0 puntos contra Siempre-D.
+  \item \textbf{H12 se cumple.} Sin errores, \emph{completo} coopera en el 100\,\% de las rondas contra Siempre-C,
+        TfT, TfTT, Rencorosa y contra sí mismo, y contra Siempre-D deserta desde la ronda~2 (coopera en el 1\,\%).
+        Sin $i$ (\emph{solo gratitud}) coopera en el 100\,\% contra Siempre-D.
+  \item \textbf{H13 se cumple con exactitud.} Las sondas dan los valores calculados a mano: con $k \le 3$
+        \emph{completo} no responde, y con $k = 5$ y $k = 10$ responde tras 5 D y vuelve a cooperar tras 1 y 3 C. TfT
+        responde tras 1 D. Frente a Siempre-D, que deserta desde el principio y nunca deja acumular $g$, responde en la
+        ronda~2, como TfT. En el torneo coincide algo más con TfTT (97.0\,\%) que con TfT (96.5\,\%).
+  \item \textbf{H14 se cumple.} \emph{Solo ira} responde tras 1 D y necesita entre 10 C ($k = 1$) y 26 C ($k = 10$)
+        para volver a cooperar. Contra Aleatoria no vuelve a cooperar en ninguna partida tras la primera D, así que
+        coincide al 100\,\% con Rencorosa y al 51\,\% con TfT.
+  \item \textbf{H15 se cumple.} Con errores, \emph{completo} contra sí mismo mantiene la cooperación mutua en el
+        86.9\,\% \ic{81.3}{90.9} de las rondas (2.89 puntos por ronda); TfT contra TfT, en el 33.5\,\%
+        \ic{28.6}{38.3} (2.34 puntos). Un error aislado no basta para que \emph{completo} responda, así que no inicia
+        la cadena de represalias que sufre TfT~\cite{wu1995}. \emph{Post-hoc}: en 2 de las 50 semillas la cooperación
+        mutua es del 0\,\%. En las dos hay errores en las rondas 1--2, antes de que $g$ se acumule: cada copia
+        reacciona como ante Siempre-D y quedan las dos en D, de la que no se sale sin varias C seguidas del rival.
+  \item \textbf{H16: la dinámica decide \emph{cuándo} se coopera, no \emph{cuánto}.} \emph{Desacoplada} coopera
+        exactamente lo mismo que \emph{completo} contra cada rival, por construcción (en cada ronda decide solo el par
+        $(i, g)$, y la permutación conserva los pares), pero coincide menos con TfT (92.7 frente a 96.5\,\% sin
+        errores; 84.6 frente a 91.5\,\% con errores) y gana menos con errores (2.25 frente a 2.32). Sin errores,
+        \emph{completo} queda tercero en pago frente a las seis estrategias de la Práctica~5 (tras Rencorosa y TfT); con
+        errores, primero, aunque su intervalo se toca con el de TfTT. El margen $w_0 - 3/7$ fija cuántas D hacen falta para
+        responder: 4 con $w_0 = 0.3$ y 6 con $w_0 = 0.7$. Con $w_0 = 0.3 < 3/7$ el agente empieza desertando y,
+        contra sí mismo, no llega a cooperar nunca.
+\end{itemize}
+
 \section{Discusión}
 
 \paragraph{Qué muestran los resultados.} Comportamientos que un observador describiría como instinto de supervivencia,
-prudencia, altruismo o autosacrificio se activan y desactivan con una o dos variables que solo cambian parámetros de
-una función de utilidad. Como el funcionamiento interno se conoce por completo, se sabe que detrás de esos
+prudencia, altruismo, autosacrificio, rencor o perdón se activan y desactivan con una o dos variables que solo
+cambian parámetros de una función de utilidad. Como el funcionamiento interno se conoce por completo, se sabe que detrás de esos
 comportamientos no hay nada más que las ecuaciones de la sección~\ref{sec:arquitectura}. Observar el comportamiento,
 por tanto, no basta para atribuir un estado subjetivo. Los controles muestran además que no basta con el \emph{nivel}
-de la variable: importa que reaccione a los eventos en el momento adecuado (H5, H10).
+de la variable: importa que reaccione a los eventos en el momento adecuado (H5, H10, H16).
 
 \paragraph{Interacción entre variables.} El resultado más claro del Experimento~2 es que $m$ y $e$ combinadas producen
 más ayuda y menos pérdidas que cada una por separado: $e$ hace que la ayuda tenga valor y $m$ impide que se ayude
@@ -369,14 +502,15 @@ de sumar dos términos en~\eqref{eq:utilidad}.
         los resultados dependen de la temporización del escenario.
   \item Los mensajes son siempre veraces; no se estudia el engaño.
   \item Los nombres de los perfiles son etiquetas: \emph{neutro} es el control constante, con una $e$ pequeña.
+  \item En el Experimento~3 la decisión es un umbral sobre $g - i$, así que el agente es una estrategia determinista
+        que depende de un promedio de la historia del rival que pesa más lo reciente. Su tolerancia a los errores
+        se deduce de $\alpha$, $\delta$ y $w_0$, y se calculó antes de ejecutar: no se descubrió en el experimento.
+        El puesto en el torneo depende de qué rivales participan.
 \end{itemize}
 
 \section{Trabajo pendiente hasta la entrega}
 \begin{itemize}
-  \item Experimento 3 (opcional en la propuesta): torneo iterado del Dilema del Prisionero~\cite{axelrod1984} con dos
-        variables nuevas, ``ira'' (traición recibida) y ``gratitud'' (cooperación recibida), para comprobar si generan una
-        estrategia similar a Tit-for-Tat. \pendiente{pre-registro, implementación y resultados.}
-  \item \pendiente{figuras del Experimento 2 y revisión final de la redacción.}
+  \item \pendiente{sección de limitaciones completa, más referencias y revisión final.}
 \end{itemize}
 
 \section*{Reproducibilidad}
@@ -384,6 +518,7 @@ Todo el código, los pre-registros y los resultados están en el repositorio. Co
 \begin{verbatim}
 julia experimentos/exp1_supervivencia.jl   # resultados/exp1.md y exp1.csv (~30 s)
 julia experimentos/exp2_dilemas.jl         # resultados/exp2.md y exp2.csv (~15 s)
+julia experimentos/exp3_prisionero.jl      # resultados/exp3.md y exp3.csv (~10 s)
 julia experimentos/graficas.jl             # figuras (requiere Plots.jl)
 \end{verbatim}
 
@@ -394,6 +529,8 @@ julia experimentos/graficas.jl             # figuras (requiere Plots.jl)
 \bibitem{fipa2002} FIPA. \emph{FIPA ACL Message Structure Specification} (SC00061G), 2002.
 \bibitem{rao1995} A.~S.~Rao y M.~P.~Georgeff. BDI agents: from theory to practice. En \emph{Proc.\ ICMAS-95},
   pp.~312--319, 1995.
+\bibitem{wu1995} J.~Wu y R.~Axelrod. How to cope with noise in the iterated prisoner's dilemma. \emph{Journal of
+  Conflict Resolution}, 39(1):183--189, 1995.
 \end{thebibliography}
 
 \end{document}
