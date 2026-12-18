@@ -493,24 +493,56 @@ más ayuda y menos pérdidas que cada una por separado: $e$ hace que la ayuda te
 desde una reserva insuficiente. Un observador podría describirlo como ``ayuda prudente'', pero es la consecuencia directa
 de sumar dos términos en~\eqref{eq:utilidad}.
 
-\paragraph{Limitaciones.}
-\begin{itemize}
-  \item Los parámetros ($\alpha$, $\delta$, umbrales, pesos) se fijaron a mano antes de ejecutar, no se ajustaron. Solo se
-        ha analizado la sensibilidad al umbral de $m$.
-  \item Los dilemas usan mapas pequeños, dos robots y un orden de actuación fijo. La variabilidad entre semillas
-        procede de la lotería de recursos y, en el dilema~2, de las baterías iniciales. El efecto de $b_0 = 60$ muestra que
-        los resultados dependen de la temporización del escenario.
-  \item Los mensajes son siempre veraces; no se estudia el engaño.
-  \item Los nombres de los perfiles son etiquetas: \emph{neutro} es el control constante, con una $e$ pequeña.
-  \item En el Experimento~3 la decisión es un umbral sobre $g - i$, así que el agente es una estrategia determinista
-        que depende de un promedio de la historia del rival que pesa más lo reciente. Su tolerancia a los errores
-        se deduce de $\alpha$, $\delta$ y $w_0$, y se calculó antes de ejecutar: no se descubrió en el experimento.
-        El puesto en el torneo depende de qué rivales participan.
-\end{itemize}
+\section{Limitaciones y alcance}
+\label{sec:limitaciones}
+
+\paragraph{Resultados que se siguen del diseño.} Varias hipótesis se cumplen por construcción, y así se han marcado:
+\emph{egoísta} no puede ayudar porque con $\beta = 0$ ninguna acción prosocial gana (H6); \emph{sin emociones} y
+\emph{solo gratitud} cooperan siempre porque $w \ge 0.5 > 3/7$ (H11); y \emph{desacoplada} coopera lo mismo que
+\emph{completo} porque conserva los pares $(i, g)$. Tampoco es una sorpresa que A, sin ningún término que valore el
+futuro, no sobreviva nunca. En el Experimento~3 la decisión es un umbral sobre $g - i$: el agente es una estrategia
+determinista que depende de un promedio de la historia del rival que pesa más lo reciente, y su tolerancia a los
+errores se deduce de $\alpha$, $\delta$ y $w_0$. Las sondas (H13, H14) se calcularon a mano antes de ejecutar, así que
+el experimento las \emph{comprueba}, no las descubre. Lo que no se sigue directamente del diseño es la magnitud de
+los efectos en escenarios con azar (H4, H8, H15), el resultado de los controles (H5, H10, H16) y las hipótesis que no se
+cumplieron como se esperaba (H2, H8 en el coste, H9 con $m$).
+
+\paragraph{Escenarios.} Los mapas de los dilemas están diseñados a mano, son pequeños y tienen dos robots con un orden
+de actuación fijo. La variabilidad entre semillas procede solo de la lotería de recursos y, en el dilema~2, de las
+baterías iniciales. El caso $b_0 = 60$, en el que no ayuda ninguna configuración, muestra que los resultados dependen
+de la temporización concreta del escenario; no se ha comprobado si se mantienen en mapas generados al azar. El torneo
+del Experimento~3 tiene solo siete rivales, y el puesto de cada estrategia depende de quiénes participan.
+
+\paragraph{Pre-registros.} Los tres pre-registros se escribieron antes de ejecutar, y lo añadido después está marcado
+como \emph{post-hoc} en ellos y en este informe (H2 con el fuego conocido, la temporización de $b_0$ y las dos semillas
+del Experimento~3). Pero los de los Experimentos~1 y~2 se subieron al repositorio en el mismo commit que el código y
+los resultados (5-dic-2026), así que el historial no permite comprobar que fueran anteriores. Solo el del
+Experimento~3 tiene un commit propio, anterior al del código y los resultados.
+
+\paragraph{Parámetros y estadística.} Los parámetros ($\alpha$, $\delta$, umbrales, pesos) se fijaron a mano y no se
+ajustaron; solo se ha estudiado la sensibilidad al umbral de $m$ y a $w_0$. Los pre-registros no fijaron un criterio
+estadístico para dar una hipótesis por cumplida. En este informe se ha seguido este: la diferencia va en la dirección
+predicha y los intervalos de las dos configuraciones no se solapan, o la predicción numérica es exacta. Dos métricas
+(autosacrificio y muertes tardías) se dan sin intervalo. Los intervalos son de cada configuración por separado: no se
+calculan para las diferencias emparejadas por semilla ni se corrige por comparaciones múltiples.
+
+\paragraph{Simplificaciones del modelo.} La capa deliberativa es un BDI simplificado: las creencias son el mapa
+conocido, los deseos son opciones puntuadas con una utilidad y la intención se mantiene con histéresis, sin biblioteca
+de planes ni razonamiento lógico. Los mensajes son siempre veraces, así que no se estudia el engaño. En el
+Experimento~3 el agente supone siempre que el rival coopera con probabilidad $1/2$, sin aprender a predecirlo. Los
+nombres de las variables y de los perfiles son etiquetas: \emph{neutro}, por ejemplo, es el control constante, con
+una $e$ pequeña.
+
+\paragraph{Alcance de la conclusión.} Los experimentos muestran que estos comportamientos \emph{pueden} surgir de
+una o dos ecuaciones sin nada más detrás. De ahí se sigue que observar el comportamiento no basta para atribuir un
+estado subjetivo. No se sigue lo contrario: que otros sistemas que se comporten igual (animales, personas o agentes
+basados en modelos de lenguaje, cuyo funcionamiento interno no se conoce por completo) no tengan estados internos más
+ricos. Para esos sistemas, el comportamiento observado es compatible con las dos explicaciones, y distinguirlas exige
+mirar dentro, como se ha hecho aquí.
 
 \section{Trabajo pendiente hasta la entrega}
 \begin{itemize}
-  \item \pendiente{sección de limitaciones completa, más referencias y revisión final.}
+  \item \pendiente{más referencias y revisión final.}
 \end{itemize}
 
 \section*{Reproducibilidad}
