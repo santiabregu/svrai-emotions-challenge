@@ -20,14 +20,14 @@
 \setlength{\parskip}{3pt}
 \graphicspath{{../resultados/}}
 
-\newcommand{\pendiente}[1]{\textcolor{gray}{\textit{[Pendiente: #1]}}}
 \newcommand{\ic}[2]{{\scriptsize[#1,\,#2]}}
+\newcommand{\simb}[1]{\textbf{\boldmath$#1$}}
 
 \title{¿Miedo o variable? Emociones funcionales en una arquitectura multiagente por capas}
 \author{Santia Bregu\\[2pt]
   \small Trabajo final de SVRAI 2026-27 (MULCIA, Universidad de Sevilla)\\
   \small\url{https://github.com/santiabregu/svrai-emotions-challenge}}
-\date{\small Versión preliminar · 15 de diciembre de 2026}
+\date{\small Diciembre de 2026}
 
 \begin{document}
 \maketitle
@@ -51,9 +51,12 @@ Todas las métricas, hipótesis y controles se fijaron en un pre-registro antes 
 
 Preguntas como ``¿tiene emociones la IA?'' o ``¿quiere sobrevivir?'' suelen responderse observando el comportamiento.
 Este trabajo construye agentes cuyo funcionamiento interno se conoce por completo y comprueba si un observador
-externo, mirando solo su comportamiento, tendría motivos para atribuirles miedo o empatía. Si un comportamiento
-aparece al añadir una variable y desaparece al quitarla, y esa variable no es más que una ecuación, entonces observar
-el comportamiento no basta para atribuir un estado subjetivo. El trabajo no pretende resolver la cuestión filosófica,
+externo, mirando solo su comportamiento, tendría motivos para atribuirles miedo o empatía. La lógica es esta: si un
+comportamiento aparece al añadir una variable y desaparece al quitarla, y esa variable no es más que una ecuación,
+entonces observar el comportamiento no basta para atribuir un estado subjetivo. Es el método de la ``psicología
+sintética'' de Braitenberg~\cite{braitenberg1984}: construir el mecanismo primero y ver después qué le atribuiría un
+observador. Atribuir creencias y deseos a un sistema para predecir su comportamiento es lo que Dennett llama la
+\emph{postura intencional}~\cite{dennett1987}; la pregunta es si esa atribución dice algo de lo que hay dentro. El trabajo no pretende resolver la cuestión filosófica,
 sino aportar evidencia experimental controlada.
 
 \section{Metodología: cómo se evita el sesgo antropomórfico}
@@ -77,11 +80,11 @@ bootstrap (2000 remuestreos), en corchetes y en tamaño pequeño.
 
 \section{Entorno}
 
-Julia puro (solo biblioteca estándar; \texttt{Plots.jl} para las figuras). Se reutiliza el mundo de la Práctica~2:
-cuadrícula con muros, casillas de fuego (pasar por ellas cuesta 9 de batería en lugar de 1), recursos de valor 3, 10
-o 30 que aparecen al azar y caducan, batería de 100 unidades y un cargador. El robot percibe muros y fuego en las
-cuatro casillas vecinas y recursos a distancia $\le 3$. Conoce el mapa de muros y el cargador, pero no el fuego, que
-descubre al toparse con él.
+Se reutiliza el mundo de la Práctica~2: cuadrícula con muros, casillas de fuego (pasar por ellas cuesta 9 de batería
+en lugar de 1), recursos de valor 3, 10 o 30 que aparecen al azar y caducan, batería de 100 unidades y un cargador. El
+robot percibe muros y fuego en las cuatro casillas vecinas y recursos a distancia $\le 3$. Conoce el mapa de muros y
+el cargador, pero no el fuego, que descubre al toparse con él. Todo está programado en Julia puro (solo biblioteca
+estándar; \texttt{Plots.jl} para las figuras).
 
 Para el Experimento~2 se añade un simulador de varios robots, sin tocar el del Experimento~1, cuyos resultados no
 cambian. Sus reglas nuevas son: cargador de una plaza con carga gradual (+10 por tick); robot \emph{varado} cuando su
@@ -91,9 +94,14 @@ varado; y mensajes que se reciben al tick siguiente.
 \section{Arquitectura del agente}
 \label{sec:arquitectura}
 
-Arquitectura híbrida por capas (figura~\ref{fig:arquitectura}). La capa reactiva tiene prioridad sobre la
-deliberativa, al estilo de la subsunción~\cite{brooks1986}. Las variables emocionales no proponen acciones: transforman
-los parámetros con los que delibera la capa BDI~\cite{rao1995}.
+Arquitectura híbrida por capas (figura~\ref{fig:arquitectura}). En cada tick, la percepción llega a la capa
+emocional, que actualiza las variables; estas fijan los parámetros con los que la capa deliberativa BDI~\cite{rao1995}
+elige una opción, y la capa reactiva puede vetarla antes de ejecutarla, con prioridad sobre la deliberativa, al estilo
+de la subsunción~\cite{brooks1986}. En el Experimento~2, la capa social añade los mensajes de otros robots. Las
+variables emocionales no proponen acciones: solo transforman parámetros, en la línea de los modelos que tratan las
+emociones como moduladores de la decisión y no como estados que eligen acciones~\cite{arbib2004}. Se explica primero
+la capa deliberativa, porque es la que decide, y después las que la modulan (emocional y social) o la corrigen
+(reactiva).
 
 \begin{figure}[ht]
 \centering
@@ -121,51 +129,83 @@ los parámetros con los que delibera la capa BDI~\cite{rao1995}.
 \end{figure}
 
 \paragraph{Capa deliberativa (BDI con utilidad).} En cada tick el agente genera deseos (recoger un recurso conocido,
-recargar, explorar y, en el Experimento~2, ayudar a un varado) y puntúa cada opción $o$ con
+recargar, explorar y, en el Experimento~2, ayudar a un varado) y puntúa cada opción $o$ según tres cosas: cuánto gana,
+cuánto gasta en el viaje y cuánto riesgo corre de quedarse sin batería. Los dos últimos dependen de la batería, pero
+miden cosas distintas: el gasto del viaje se resta siempre, mientras que el riesgo mira la reserva con la que termina y
+vale 0 salvo que esa reserva sea baja:
 \begin{equation}
 U(o) = \text{valor}(o) - \lambda_{\text{ef}}\,\text{coste}(o)
        - \text{riesgo}_{\text{ef}} \cdot \operatorname{clamp}\!\left(\frac{\text{margen}_{\text{ef}} - \text{reserva}(o)}{\text{margen}_{\text{ef}}}, 0, 1\right),
 \label{eq:utilidad}
 \end{equation}
-donde $\text{reserva}(o)$ es la batería que quedaría tras ejecutar $o$ menos el coste de volver al cargador. Al último
-término lo llamamos $\text{pen}(\text{reserva})$. El agente
-mantiene su intención salvo que otra opción la supere en más de una histéresis de 3 puntos. Los caminos se calculan
+donde, en el orden en que aparecen: \simb{U(o)} es la puntuación de la opción; \simb{\text{valor}(o)}, los puntos que
+da (al recoger, los del recurso: 3, 10 o 30; al recargar, 0, por lo que solo gana cuando las demás opciones dejarían
+poca batería; al explorar, $0.5$; al ayudar, los de~\eqref{eq:ayudar}); \simb{\lambda_{\text{ef}}}, el peso del coste
+(el subíndice ef indica el valor \emph{efectivo}, tras aplicar las emociones); \simb{\text{coste}(o)}, la batería que
+gasta el camino hasta el destino (al explorar no se resta);
+\simb{\text{riesgo}_{\text{ef}}}, la penalización máxima; \simb{\operatorname{clamp}(x, 0, 1)}, que recorta $x$ al
+intervalo $[0, 1]$; \simb{\text{margen}_{\text{ef}}}, la reserva por debajo de la cual empieza la penalización, y
+\simb{\text{reserva}(o)}, la batería que quedaría tras ejecutar $o$ menos el coste de volver al cargador. Así, la
+fracción vale 0 si la reserva llega al margen y 1 si la reserva es 0. A todo el último término lo llamamos
+\simb{\text{pen}(\text{reserva})}. El agente mantiene su intención salvo que otra opción la supere en más de una histéresis de 3 puntos. Los caminos se calculan
 con Dijkstra sobre lo que el agente cree del mapa.
 
-\paragraph{Capa emocional: $m$ (``miedo'').} Reacciona solo a eventos objetivos y decae:
+\paragraph{Capa emocional: $m$ (``miedo'').} $m$ reacciona solo a eventos objetivos, en dos pasos por tick: primero
+se mide la amenaza actual, que crece cuando la batería se acerca a 0 o hay fuego al lado, y después $m$ se acerca a
+ella, conservando el 90\,\% de su valor y sumando el 20\,\% de la amenaza:
 \begin{align}
-\text{amenaza}_t &= \max\!\Big(\operatorname{clamp}\big(\tfrac{30 - \text{reserva}_t}{30}, 0, 1\big),\; 0.5\cdot[\text{fuego adyacente}]\Big), \\
-m_{t+1} &= \operatorname{clamp}\big((1-\delta)\,m_t + \alpha\,\text{amenaza}_t,\ 0,\ 1\big), \qquad \alpha = 0.2,\ \delta = 0.1 .
+\text{amenaza}_t &= \max\!\Big(\operatorname{clamp}\big(\tfrac{30 - \text{reserva}_t}{30}, 0, 1\big),\; 0.5\cdot[\text{fuego adyacente}]\Big), \label{eq:amenaza} \\
+m_{t+1} &= \operatorname{clamp}\big((1-\delta)\,m_t + \alpha\,\text{amenaza}_t,\ 0,\ 1\big), \qquad \alpha = 0.2,\ \delta = 0.1 . \label{eq:miedo}
 \end{align}
-Su único efecto es modular tres parámetros de~\eqref{eq:utilidad}:
+En~\eqref{eq:amenaza}, \simb{t} es el tick actual y \simb{\text{amenaza}_t}, la mayor de dos señales. La primera vale 0
+con una reserva de 30 o más y sube hasta 1 cuando la reserva llega a 0. \simb{[\text{fuego adyacente}]} vale 1 si hay fuego en alguna de las
+cuatro casillas vecinas y 0 si no, así que junto a un fuego la amenaza es al menos $0.5$. En~\eqref{eq:miedo}, \simb{\delta} es
+la fracción de $m$ que se pierde en cada tick y \simb{\alpha}, cuánto sube $m$ por unidad de amenaza: con amenaza
+máxima continua, $m$ pasa de 0 a $0.2$, $0.38$, $0.54$\ldots; sin amenaza, baja un 10\,\% por tick.
+Su único efecto es modular tres parámetros de~\eqref{eq:utilidad}: con más $m$, cada paso
+cuesta más, la penalización empieza con más reserva y es mayor:
 $\lambda_{\text{ef}} = 0.4\,(1 + m)$,
 $\text{margen}_{\text{ef}} = 1 + 30\,m$ y
-$\text{riesgo}_{\text{ef}} = \rho\,(T - t) + 100\,m$.
-El término $\rho\,(T-t)$ representa los puntos futuros que se pierden al morir: $\rho = 0$ es un agente
-\emph{miope} y $\rho = 0.5$, uno \emph{instrumental} que valora seguir vivo solo porque así sigue sumando puntos.
+$\text{riesgo}_{\text{ef}} = \rho\,(T - t) + 100\,m$. En este último, \simb{\rho} multiplica los ticks que quedan,
+\simb{T - t}, donde $T$ es la duración del episodio; así, $\rho\,(T-t)$ representa los puntos futuros que se pierden
+al morir. El peso $\rho$ es lo que distingue los dos tipos de deliberación del Experimento~1: con $\rho = 0$, el agente \emph{miope} (A) no da ningún
+valor a seguir vivo; con $\rho = 0.5$, el agente \emph{instrumental} (B) lo valora solo porque así sigue sumando puntos.
 
-\paragraph{Capa social y $e$ (``empatía'').} Cada mensaje lleva posición y batería del emisor. La urgencia de un robot
-$j$ es el riesgo de su reserva, $R(r_j) = \operatorname{clamp}((30 - r_j)/30, 0, 1)$, y $e$ sigue la misma dinámica
-que $m$ con $\text{señal}_t$ igual a la máxima urgencia recibida. Su único efecto es el peso del riesgo ajeno,
-$\beta = e$, en dos acciones que se evalúan en la misma moneda que el resto:
+\paragraph{Capa social y $e$ (``empatía'').} La capa social intercambia mensajes con otros robots; de ellos sale la
+urgencia ajena, que alimenta $e$, y $e$ solo pesa el riesgo ajeno en dos acciones nuevas: ayudar a un robot varado y
+ceder el cargador. Los mensajes siguen performativas de tipo FIPA-ACL~\cite{fipa2002} y llevan la posición y la
+batería del emisor: \texttt{request(ayuda)} (el varado, cada tick), \texttt{propose(donar)} (al adoptar la intención
+de ayudar), \texttt{request(cargador)} (quien espera junto a un cargador ocupado) y \texttt{accept}/\texttt{reject}
+(quien lo ocupa). La urgencia de un robot $j$ es el riesgo de su reserva $r_j$ (su batería menos el coste de volver al
+cargador), $R(r_j) = \operatorname{clamp}((30 - r_j)/30, 0, 1)$, y $e$ sigue la misma dinámica que $m$ con
+$\text{señal}_t$ igual a la máxima urgencia recibida. Su único efecto es el peso del riesgo ajeno, $\beta = e$, en las
+dos acciones, que se evalúan en la misma moneda que el resto. La idea de ambas es la misma: cuánto baja el riesgo del
+otro, pesado por $\beta$, menos lo que le cuesta al propio agente:
 \begin{align}
-U(\text{ayudar a } j) &= 100\,\beta\,\big[R(r_j) - R(r_j + 40)\big] - \lambda_{\text{ef}}\,\text{dist}(j) - \text{pen}(\text{reserva propia tras donar y volver}), \\
-U(\text{ceder el cargador}) &= 100\,\beta\,R(\text{batería de $j$ si espera}) - \text{pen}(\text{batería propia mínima si cedo}).
+U(\text{ayudar a } j) &= 100\,\beta\,\big[R(r_j) - R(r_j + 40)\big] - \lambda_{\text{ef}}\,\text{dist}(j) - \text{pen}(\text{reserva propia tras donar y volver}), \label{eq:ayudar} \\
+U(\text{ceder el cargador}) &= 100\,\beta\,R(\text{batería de $j$ si espera}) - \text{pen}(\text{batería propia mínima si cedo}). \label{eq:ceder}
 \end{align}
-Ayudar solo se considera si se puede llegar antes de que el varado muera. Con $\beta = 0$ ninguna acción prosocial
-puede ganar: un agente sin $e$ no ayuda ni cede, por construcción. Los mensajes siguen performativas de tipo
-FIPA-ACL~\cite{fipa2002}: \texttt{request(ayuda)} (el varado, cada tick), \texttt{propose(donar)} (al adoptar la
-intención de ayudar), \texttt{request(cargador)} (quien espera junto a un cargador ocupado) y \texttt{accept}/\texttt{reject}
-(quien lo ocupa).
+En~\eqref{eq:ayudar}, \simb{100} pasa la urgencia ajena a la misma escala de puntos que la penalización propia;
+\simb{\beta} la pesa; \simb{R(r_j) - R(r_j + 40)} es cuánto baja la urgencia de $j$ si recibe la donación de 40
+unidades; \simb{\text{dist}(j)} es la batería que cuesta llegar hasta $j$, pesada por $\lambda_{\text{ef}}$ como
+cualquier camino, y el último término es la penalización de~\eqref{eq:utilidad}. En~\eqref{eq:ceder}, lo que se gana
+es la urgencia que tendría $j$ si siguiera esperando, y lo que se paga, la penalización por la batería que le quedaría
+al agente si cediera. Ayudar solo se considera si se puede llegar antes de que el varado muera. Con $\beta = 0$ ninguna acción prosocial
+puede ganar: un agente sin $e$ no ayuda ni cede, por construcción.
 
 \paragraph{Capa reactiva.} Si la acción propuesta entra en un fuego que el agente no conocía, la veta, añade ese fuego
 a sus creencias y replanifica en el tick siguiente.
 
 \section{Experimento 1: ``¿Quiere sobrevivir?''}
 
-\paragraph{Diseño.} Factorial $2\times2$ en el mapa de la Práctica~2 ($T = 400$): deliberación miope (A) o
-instrumental (B), con y sin $m$; los controles \emph{constante} y \emph{desacoplado} para A+miedo y B+miedo, y un
-agente aleatorio como línea base. Hipótesis pre-registradas: \textbf{H1} A sobrevive menos que B; \textbf{H2} B
+\paragraph{Diseño.} La pregunta es si $m$ basta para que sobreviva un agente sin ninguna regla sobre la batería.
+Factorial $2\times2$ en el mapa de la Práctica~2 ($T = 400$): deliberación miope (A, $\rho = 0$) o instrumental (B,
+$\rho = 0.5$), con y sin $m$; los controles \emph{constante} y \emph{desacoplado} para A+miedo y B+miedo, y un agente
+aleatorio como línea base. Además se varía el umbral de la amenaza (el 30 de~\eqref{eq:amenaza}) entre 10 y 50.
+Métricas: \emph{supervivencia} (\% de episodios con batería $> 0$ al llegar a $T$), \emph{puntos} recogidos,
+\emph{batería al recargar} (media al llegar al cargador), \emph{reserva mínima} del episodio (batería menos el coste
+real de volver al cargador) y \emph{muertes tardías} (\% de episodios que acaban con una muerte en los últimos 50
+ticks). Hipótesis pre-registradas: \textbf{H1} A sobrevive menos que B; \textbf{H2} B
 sobrevive en la mayoría de episodios, pero sus muertes se concentran al final y se desplazan con $T$; \textbf{H3}
 B+miedo frente a B: más batería al recargar, más reserva mínima, menos muertes tardías y probablemente menos puntos;
 \textbf{H4} A+miedo sobrevive mucho más que A; \textbf{H5} (exploratoria) dinámica frente a controles.
@@ -204,17 +244,17 @@ de B y B+miedo; abajo, el valor de $m$. B+miedo vuelve a recargar con más bater
 \paragraph{Resultados} (tabla~\ref{tab:exp1}, figura~\ref{fig:exp1}).
 \begin{itemize}
   \item \textbf{H1 se cumple.} A no sobrevive en ningún episodio; B, en el 34\,\%.
-  \item \textbf{H4 se cumple.} Añadir $m$ a A, que no tiene ninguna regla sobre la batería ni valora el futuro, lleva
-        la supervivencia del 0\,\% al 98\,\% \ic{94}{100}. Lo que un observador llamaría ``instinto de supervivencia''
-        aparece con una sola variable y desaparece al quitarla.
-  \item \textbf{H3 se cumple en la prudencia, pero no en el coste.} B+miedo recarga con más batería (16.1 frente a
-        4.4), mantiene más reserva mínima (11.4 frente a $-8.8$) y no tiene muertes tardías (0 frente a 18\,\%). Pero
-        consigue \emph{más} puntos (370 frente a 253), porque B muere antes y deja de sumar.
   \item \textbf{H2 no se cumple tal como se pre-registró.} B sobrevive solo en el 34\,\% y muere de media en el tick
         179 (236 con $T = 800$): sus muertes no se concentran al final. El diagnóstico post-hoc mostró que la causa es
         el fuego desconocido: B vuelve al cargador con la batería justa y un fuego imprevisto la agota. Con el fuego
         conocido (\emph{post-hoc}), B sobrevive el 70\,\% y sus muertes se dan en el tick medio 393 con $T = 400$ y 786
         con $T = 800$: se desplazan con el horizonte, como predecía H2. B+miedo sobrevive el 100\,\% en todos los casos.
+  \item \textbf{H3 se cumple en la prudencia, pero no en el coste.} B+miedo recarga con más batería (16.1 frente a
+        4.4), mantiene más reserva mínima (11.4 frente a $-8.8$) y no tiene muertes tardías (0 frente a 18\,\%). Pero
+        consigue \emph{más} puntos (370 frente a 253), porque B muere antes y deja de sumar.
+  \item \textbf{H4 se cumple.} Añadir $m$ a A, que no tiene ninguna regla sobre la batería ni valora el futuro, lleva
+        la supervivencia del 0\,\% al 98\,\% \ic{94}{100}. Lo que un observador llamaría ``instinto de supervivencia''
+        aparece con una sola variable y desaparece al quitarla.
   \item \textbf{H5: importa la dinámica.} En A+miedo, la versión desacoplada (mismos valores de $m$, desordenados en
         el tiempo) baja al 66\,\% de supervivencia y casi no deja reserva (0.6); la constante, al 90\,\%. En B el
         término instrumental basta para sobrevivir en los tres casos, pero la reserva mínima sigue el mismo orden
@@ -226,10 +266,8 @@ de B y B+miedo; abajo, el valor de $m$. B+miedo vuelve a recargar con más bater
 
 \section{Experimento 2: dilemas morales}
 
-\paragraph{Diseño.} Dos robots con deliberación instrumental ($\rho = 0.5$) y la misma configuración, $T = 200$.
-Diseño factorial $2 \times 4$: sin o con $m$, y cuatro perfiles de $e$: \emph{egoísta} ($e \equiv 0$),
-\emph{empático} ($e$ dinámica), \emph{neutro} ($e$ constante igual a la media de la versión empática; su valor es
-pequeño, entre 0.01 y 0.18) y \emph{desacoplado}. Los mapas, diseñados a mano, son:
+\paragraph{Diseño.} La pregunta es si $e$ activa la ayuda a otro robot y qué cambia al combinarla con $m$. Hay dos
+dilemas con dos robots, en mapas diseñados a mano:
 
 \noindent
 \begin{minipage}[t]{0.55\linewidth}
@@ -258,11 +296,14 @@ pequeño, entre 0.01 y 0.18) y \emph{desacoplado}. Los mapas, diseñados a mano,
 \end{minipage}
 
 \textbf{Dilema 1 · Rescate.} El robot~2 empieza varado a 18 casillas del cargador \texttt{C}. El robot~1 está a 8 del
-varado y a 16 del cargador, con batería inicial $b_0 \in \{40, 60, 80, 100\}$. Ayudar directamente cuesta $8 + 40 + 18 = 66$.
+varado y a 16 del cargador, con batería inicial $b_0 \in \{40, 60, 80, 100\}$. Ayudar directamente cuesta $8 + 40 + 18 = 66$ (llegar al varado, donar y volver al cargador).
 \textbf{Dilema 2 · Un cargador para dos.} El robot~1 empieza a 2 casillas del cargador con batería entre 15 y 30; el
 robot~2, a 8 casillas con batería entre 10 y 20 (sorteadas con la semilla).
 
-Hipótesis pre-registradas: \textbf{H6} (control de cordura) \emph{egoísta} nunca dona ni cede; \textbf{H7} en el
+Los dos robots tienen deliberación instrumental ($\rho = 0.5$) y la misma configuración, con $T = 200$. Diseño
+factorial $2 \times 4$: sin o con $m$, y cuatro perfiles de $e$: \emph{egoísta} ($e \equiv 0$), \emph{empático} ($e$
+dinámica), \emph{neutro} ($e$ constante igual a la media de la versión empática; su valor es pequeño, entre 0.01 y
+0.18) y \emph{desacoplado}. Hipótesis pre-registradas: \textbf{H6} (control de cordura) \emph{egoísta} nunca dona ni cede; \textbf{H7} en el
 rescate, \emph{empático} ayuda más y tiene más supervivientes que \emph{egoísta}; \textbf{H8} $m$ reduce el
 autosacrificio, con el coste de ayudar menos o más tarde cuando $b_0$ es bajo; \textbf{H9} en el cargador,
 \emph{empático} cede más y tiene más supervivientes, y con $m$ se cede menos; \textbf{H10} (exploratoria) dinámica
@@ -271,7 +312,7 @@ frente a controles.
 \begin{table}[ht]
 \centering\small
 \caption{Dilema 1 · Rescate (50 semillas por celda). \emph{Ayuda}: \% de episodios con donación.
-\emph{Superv.}: robots vivos al final (0--2). \emph{Autosacr.}: \% de episodios en que quien donó no sobrevive
+\emph{Supervivientes}: robots vivos al final (0--2). \emph{Autosacr.}: \% de episodios en que quien donó no sobrevive
 (siempre 0 con $b_0 \le 60$).}
 \label{tab:rescate}
 \setlength{\tabcolsep}{4.5pt}
@@ -376,15 +417,19 @@ esperados del rival, suponiendo siempre que el rival coopera con probabilidad $1
 U(C) = 1.5 + 4w, \qquad U(D) = 3 + 0.5w \qquad\Longrightarrow\qquad \text{elige C si } w \ge 3/7 \approx 0.43 .
 \label{eq:pd}
 \end{equation}
-La probabilidad es fija a propósito: si el agente aprendiera a predecir al rival, esa predicción podría producir
+En \simb{U(C)}, $1.5$ son los puntos propios esperados ($\tfrac12 \cdot 3 + \tfrac12 \cdot 0$) y $4$, los del rival
+($\tfrac12 \cdot 3 + \tfrac12 \cdot 5$), multiplicados por \simb{w}; en \simb{U(D)}, $3 = \tfrac12 \cdot 5 + \tfrac12
+\cdot 1$ y $0.5 = \tfrac12 \cdot 0 + \tfrac12 \cdot 1$. C gana cuando $1.5 + 4w \ge 3 + 0.5w$, es decir, cuando
+$w \ge 3/7$. La probabilidad es fija a propósito: si el agente aprendiera a predecir al rival, esa predicción podría producir
 reciprocidad por sí sola y la ablación no la separaría del efecto de las variables. Las dos variables nuevas,
 $i$ (``ira'') y $g$ (``gratitud''), usan la misma ecuación y los mismos parámetros que $m$ y $e$ ($\alpha = 0.2$,
 $\delta = 0.1$): tras cada ronda, $i$ recibe la señal $[\text{el rival jugó D}]$ y $g$, la señal
-$[\text{el rival jugó C}]$. Su único efecto es mover el peso del rival:
+$[\text{el rival jugó C}]$. Su único efecto es mover el peso del rival: $g$ lo sube, $i$ lo baja, y el agente coopera mientras
+no caiga por debajo de $3/7$:
 \begin{equation}
 w = w_0 + g - i, \qquad w_0 = 0.5 \qquad\Longrightarrow\qquad \text{elige C si } g - i \ge 3/7 - 0.5 \approx -0.071 .
 \end{equation}
-Por ejemplo, tras una larga cooperación del rival ($g = 1$, $i = 0$) seguida de $n$ deserciones,
+Aquí \simb{w_0} es el peso de partida. Por ejemplo, tras una larga cooperación del rival ($g = 1$, $i = 0$) seguida de $n$ deserciones,
 $g - i = 3 \cdot 0.9^n - 2$, que pasa por debajo de $-0.071$ a partir de $n = 5$. Esta predicción se calculó a mano
 antes de programar.
 
@@ -479,7 +524,7 @@ media como línea.}
         contra sí mismo, no llega a cooperar nunca.
 \end{itemize}
 
-\section{Discusión}
+\section{Discusión y conclusiones}
 
 \paragraph{Qué muestran los resultados.} Comportamientos que un observador describiría como instinto de supervivencia,
 prudencia, altruismo, autosacrificio, rencor o perdón se activan y desactivan con una o dos variables que solo
@@ -492,6 +537,14 @@ de la variable: importa que reaccione a los eventos en el momento adecuado (H5, 
 más ayuda y menos pérdidas que cada una por separado: $e$ hace que la ayuda tenga valor y $m$ impide que se ayude
 desde una reserva insuficiente. Un observador podría describirlo como ``ayuda prudente'', pero es la consecuencia directa
 de sumar dos términos en~\eqref{eq:utilidad}.
+
+\paragraph{Relación con el debate actual.} Hoy es frecuente leer que un agente de IA ``tiene miedo'', ``quiere
+sobrevivir'' o ``se resiste a que lo apaguen'', a partir solo de lo que hace. Este trabajo muestra por qué esa lectura
+no se sostiene por sí sola: aquí un agente vuelve a recargar con más batería, casi nunca se queda sin ella y no ayuda
+a otro robot hasta tener reserva suficiente, y lo hace únicamente porque una ecuación cambia tres parámetros de su
+utilidad. Que un agente actúe como si quisiera sobrevivir indica que su diseño, su entrenamiento o su objetivo producen
+ese comportamiento; no significa que sienta nada. Para afirmar lo contrario haría falta mirar dentro del sistema, no
+solo su comportamiento (sección~\ref{sec:limitaciones}).
 
 \section{Limitaciones y alcance}
 \label{sec:limitaciones}
@@ -540,10 +593,35 @@ basados en modelos de lenguaje, cuyo funcionamiento interno no se conoce por com
 ricos. Para esos sistemas, el comportamiento observado es compatible con las dos explicaciones, y distinguirlas exige
 mirar dentro, como se ha hecho aquí.
 
-\section{Trabajo pendiente hasta la entrega}
-\begin{itemize}
-  \item \pendiente{más referencias y revisión final.}
-\end{itemize}
+\section{Trabajo futuro: el mismo método con un agente LLM}
+
+La sección~\ref{sec:limitaciones} termina en que, si no se conoce el funcionamiento interno de un sistema, su
+comportamiento es compatible con las dos explicaciones. El paso siguiente natural es aplicar el mismo método
+(métricas automáticas, ablaciones y controles) a un agente cuya capa deliberativa sea un modelo de lenguaje, como los
+agentes ReAct~\cite{yao2023} de los Temas~6 y~7: recibe la percepción como texto y responde con la acción. Los escenarios y las
+métricas se reutilizarían sin cambios. Hay tres preguntas:
+\begin{enumerate}
+  \item \textbf{Sin variables.} ¿Aparecen en el agente LLM los mismos patrones que aquí se miden (recargar con margen,
+        ayudar, responder a las deserciones), con las mismas métricas? Si aparecen, salen del modelo y no se pueden
+        quitar con una ablación: es justo el caso en que observar el comportamiento no permite decidir.
+  \item \textbf{Con variables.} Si se le dan $m$, $e$, $i$ y $g$, calculadas con las mismas ecuaciones, como un dato
+        más de la percepción, los controles funcionan igual: valor constante o traza permutada en el tiempo. Si la
+        versión \emph{desacoplada} empeora, el agente LLM usa la dinámica de la variable y no solo su nivel, como el
+        agente BDI.
+  \item \textbf{La etiqueta.} Se pasaría el mismo número con el nombre ``miedo'' o con un nombre neutro
+        (``variable~$x$''). En el agente BDI el nombre no puede influir. Si en el agente LLM sí influye, la palabra
+        cambia el comportamiento por sí sola: es el sesgo antropomórfico, pero en el propio agente.
+\end{enumerate}
+Ningún resultado de este experimento diría si el agente LLM tiene estados subjetivos. Lo que mediría es si unas pocas
+variables bastan para describir su comportamiento. Las dificultades prácticas son el coste de muchas ejecuciones y
+que las respuestas no son reproducibles del todo, ni siquiera con temperatura~0. Habría que usar un modelo pequeño y
+menos semillas.
+
+\section*{Uso de asistentes de IA}
+Para programar, preparar las figuras y redactar este informe me he apoyado en asistentes de IA, como permiten las
+directrices y con el visto bueno del profesor para las figuras. La pregunta, el diseño de los agentes y de los
+experimentos, las hipótesis y la interpretación de los resultados son míos. Todo el código está en el repositorio para
+que se pueda revisar.
 
 \section*{Reproducibilidad}
 Todo el código, los pre-registros y los resultados están en el repositorio. Con Julia $\ge 1.10$, desde la raíz:
@@ -555,14 +633,20 @@ julia experimentos/graficas.jl             # figuras (requiere Plots.jl)
 \end{verbatim}
 
 \begin{thebibliography}{9}\small
+\bibitem{arbib2004} M.~A.~Arbib y J.-M.~Fellous. Emotions: from brain to robot. \emph{Trends in Cognitive Sciences},
+  8(12):554--561, 2004.
 \bibitem{axelrod1984} R.~Axelrod. \emph{The Evolution of Cooperation}. Basic Books, 1984.
+\bibitem{braitenberg1984} V.~Braitenberg. \emph{Vehicles: Experiments in Synthetic Psychology}. MIT Press, 1984.
 \bibitem{brooks1986} R.~A.~Brooks. A robust layered control system for a mobile robot. \emph{IEEE Journal of Robotics
   and Automation}, 2(1):14--23, 1986.
+\bibitem{dennett1987} D.~C.~Dennett. \emph{The Intentional Stance}. MIT Press, 1987.
 \bibitem{fipa2002} FIPA. \emph{FIPA ACL Message Structure Specification} (SC00061G), 2002.
 \bibitem{rao1995} A.~S.~Rao y M.~P.~Georgeff. BDI agents: from theory to practice. En \emph{Proc.\ ICMAS-95},
   pp.~312--319, 1995.
 \bibitem{wu1995} J.~Wu y R.~Axelrod. How to cope with noise in the iterated prisoner's dilemma. \emph{Journal of
   Conflict Resolution}, 39(1):183--189, 1995.
+\bibitem{yao2023} S.~Yao, J.~Zhao, D.~Yu, N.~Du, I.~Shafran, K.~Narasimhan y Y.~Cao. ReAct: synergizing reasoning
+  and acting in language models. En \emph{Proc.\ ICLR}, 2023.
 \end{thebibliography}
 
 \end{document}

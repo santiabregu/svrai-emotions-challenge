@@ -2,11 +2,11 @@
 
 Trabajo final de SVRAI 2026-27 (MULCIA, Universidad de Sevilla).
 
-Se muestra, por construcción, que comportamientos que un observador llamaría «miedo» o «instinto de
-supervivencia» pueden surgir de una única variable de estado interna `m ∈ [0,1]` que **no elige acciones**:
-solo modula los parámetros de la capa deliberativa. El diseño experimental, las métricas y las hipótesis
-se fijan antes de ejecutar: [docs/preregistro.md](docs/preregistro.md) (Experimento 1) y
-[docs/preregistro_exp2.md](docs/preregistro_exp2.md) (Experimento 2) y
+Se muestra, por construcción, que comportamientos que un observador llamaría «instinto de supervivencia»,
+«altruismo» o «rencor» pueden surgir de una o dos variables de estado internas (`m`, `e`, `i`, `g`, todas en
+[0,1]) que **no eligen acciones**: solo modulan los parámetros de la capa deliberativa. El diseño experimental,
+las métricas y las hipótesis se fijan antes de ejecutar: [docs/preregistro.md](docs/preregistro.md)
+(Experimento 1), [docs/preregistro_exp2.md](docs/preregistro_exp2.md) (Experimento 2) y
 [docs/preregistro_exp3.md](docs/preregistro_exp3.md) (Experimento 3, subido antes de programarlo y ejecutarlo).
 
 ## Estado: MVP + extensiones 1 y 2
@@ -19,7 +19,7 @@ se fijan antes de ejecutar: [docs/preregistro.md](docs/preregistro.md) (Experime
 - **Extensión 2**: Dilema del Prisionero iterado (Práctica 5) con dos variables, `i` («ira», acumula las
   deserciones del rival) y `g` («gratitud», acumula sus cooperaciones), que solo modulan el peso de los puntos
   del rival en la utilidad. Experimento 3: torneo con y sin errores de ejecución, ablaciones, controles y sondas.
-- **Pendiente**: versión final del informe (`informe/`).
+- **Informe**: [informe/informe.pdf](informe/informe.pdf) (fuente LaTeX en `informe/informe.tex`).
 
 | Capa | Fichero | Qué hace |
 |---|---|---|
@@ -53,5 +53,5 @@ src/prisionero.jl       Dilema del Prisionero: estrategias de clase y agente con
 experimentos/           scripts de los experimentos y figuras
 docs/preregistro*.md    diseño, métricas e hipótesis fijadas antes de ejecutar cada experimento
 resultados/             salidas generadas
-informe/                informe del trabajo (LaTeX)
+informe/                informe del trabajo (PDF y fuente LaTeX)
 ```
